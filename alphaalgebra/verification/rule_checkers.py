@@ -1,0 +1,148 @@
+"""Independent mathematical checks for the initial registered algebra rules.
+
+These checkers intentionally do not call the transformation producers or their
+solver/factorization helpers. They validate the mathematical relationship
+between the source and proposed output using exact polynomial arithmetic.
+"""
+
+from fractions import Fraction
+
+from alphaalgebra.core.ast import Multiply, Rational, Symbol
+from alphaalgebra.core.polynomial import Polynomial, polynomial_from_expr
+from alphaalgebra.core.proof_state import (
+    ProofState,
+    RelationSemantics,
+    TransformationStep,
+)
+from alphaalgebra.core.relations import Equation
+
+
+POLYNOMIAL_EQUATION_TO_ZERO = "polynomial_equation_to_zero"
+FACTOR_RATIONAL_QUADRATIC = "factor_rational_quadratic"
+SOLVE_LINEAR_EQUATION = "solve_linear_equation"
+
+
+def _has_expected_header(step: TransformationStep, rule_id: str) -> bool:
+    return (
+        isinstance(step, TransformationStep)
+        and step.rule_id == rule_id
+        and step.semantics is RelationSemantics.EQUIVALENCE
+        and step.side_conditions == ()
+        and isinstance(step.before, ProofState)
+        and isinstance(step.after, ProofState)
+        and step.before.assumptions == step.after.assumptions
+        and len(step.before.relations) == 1
+        and len(step.after.relations) == 1
+        and isinstance(step.before.relations[0], Equation)
+        and isinstance(step.after.relations[0], Equation)
+    )
+
+
+def _difference(left: Polynomial, right: Polynomial) -> Polynomial:
+    """Compute left - right without using the producer's difference helper."""
+    negated = tuple((monomial, -coefficient) for monomial, coefficient in right.terms)
+    return Polynomial(left.terms + negated)
+
+
+def verify_polynomial_equation_to_zero(step: TransformationStep) -> bool:
+    """Check that the output is exactly the source equation's zero residual."""
+    if not _has_expected_header(step, POLYNOMIAL_EQUATION_TO_ZERO):
+        return False
+    source = step.before.relations[0]
+    target = step.after.relations[0]
+    if target.right != Rational(0):
+        return False
+    try:
+        source_residual = _difference(
+            polynomial_from_expr(source.left),
+            polynomial_from_expr(source.right),
+        )
+        target_residual = polynomial_from_expr(target.left)
+    except (TypeError, ValueError, AttributeError):
+        return False
+    return target_residual == source_residual
+
+
+def _univariate_quadratic(polynomial: Polynomial) -> tuple[str, Fraction, Fraction, Fraction] | None:
+    """Extract a genuine degree-two univariate polynomial over Q."""
+    coefficients = {0: Fraction(0), 1: Fraction(0), 2: Fraction(0)}
+    variable = None
+    for monomial, coefficient in polynomial.terms:
+        if not monomial:
+            coefficients[0] += coefficient
+            continue
+        if len(monomial) != 1:
+            return None
+        name, exponent = monomial[0]
+        if exponent not in coefficients or exponent == 0:
+            return None
+        if variable is None:
+            variable = name
+        elif variable != name:
+            return None
+        coefficients[exponent] += coefficient
+    if variable is None or coefficients[2] == 0:
+        return None
+    return variable, coefficients[2], coefficients[1], coefficients[0]
+
+
+def verify_rational_quadratic_factorization(step: TransformationStep) -> bool:
+    """Verify a proposed factorization by expanding it and comparing polynomials."""
+    if not _has_expected_header(step, FACTOR_RATIONAL_QUADRATIC):
+        return False
+    source = step.before.relations[0]
+    target = step.after.relations[0]
+    if target.right != Rational(0) or not isinstance(target.left, Multiply):
+        return False
+    try:
+        original = _difference(
+            polynomial_from_expr(source.left),
+            polynomial_from_expr(source.right),
+        )
+        if _univariate_quadratic(original) is None:
+            return False
+        expanded_proposal = polynomial_from_expr(target.left)
+    except (TypeError, ValueError, AttributeError):
+        return False
+    return expanded_proposal == original
+
+
+def verify_linear_equation_solution(step: TransformationStep) -> bool:
+    """Prove the proposed exact rational value is the unique root of a linear residual."""
+    if not _has_expected_header(step, SOLVE_LINEAR_EQUATION):
+        return False
+    source = step.before.relations[0]
+    target = step.after.relations[0]
+    if not isinstance(target.left, Symbol) or not isinstance(target.right, Rational):
+        return False
+    try:
+        residual = _difference(
+            polynomial_from_expr(source.left),
+            polynomial_from_expr(source.right),
+        )
+    except (TypeError, ValueError, AttributeError):
+        return False
+
+    coefficient = Fraction(0)
+    constant = Fraction(0)
+    variable_name = None
+    for monomial, value in residual.terms:
+        if not monomial:
+            constant += value
+            continue
+        if len(monomial) != 1 or monomial[0][1] != 1:
+            return False
+        name = monomial[0][0]
+        if variable_name is None:
+            variable_name = name
+        elif variable_name != name:
+            return False
+        coefficient += value
+
+    if variable_name is None or coefficient == 0:
+        return False
+    if target.left.name != variable_name:
+        return False
+    # Exact substitution proves the proposed value is a root. A nonzero
+    # coefficient establishes that this degree-one polynomial has one root.
+    return constant + coefficient * target.right.value == 0
