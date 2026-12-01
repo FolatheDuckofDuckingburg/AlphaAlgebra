@@ -1,9 +1,9 @@
 # AlphaAlgebra: Technical Specification
 
-**Status:** Initial implementation — typed core and transition-record foundation  
+**Status:** Experimental symbolic prototype — exact polynomial rules and bounded search  
 **Project:** AlphaAlgebra  
 **Repository origin:** `google-deepmind/alphageometry`  
-**Implementation status:** A minimal immutable expression AST, explicit domain enum, symbol assumptions, relation types, exact sparse polynomial normalization, one explicit polynomial-equation normalization rule, and immutable proof-state/transition records are implemented. A narrow checker recomputes the polynomial normalization rule and its corresponding proof-state transition; it is not a general proof verifier. No parser, proof search, algebra solver, trained model, or training pipeline is claimed to exist.
+**Implementation status:** The separate `alphaalgebra` package contains a typed expression/relation core, explicit per-symbol domains and assumptions, exact sparse polynomial normalization, exact rational-root quadratic factorization, and exact univariate linear-equation solving. The three registered rules use separate exact checkers in the verification package. The package also contains verified candidate generation, deterministic bounded breadth-first search, a typed exact equation-solution goal, an opt-in conservative polynomial state key, and a cooperative wall-clock budget. There is no natural-language parser, broad Olympiad rule library, synthetic-data pipeline, trained model, or reported solving benchmark. This is not a general Olympiad algebra solver.
 
 ## 1. Purpose
 
@@ -213,30 +213,38 @@ Report denominators, timeout policy, hardware, software versions, random seeds, 
 
 ### M2 — Symbolic rule kernel
 
-- [x] Implement the initial rule converting a polynomial equation L = R into the equivalent normal form L - R = 0.
-- [x] Give the rule an explicit name and record its equivalence semantics and empty side-condition set.
-- [x] Add a narrow checker that recomputes the normalized residual and rejects tampered results.
-- [x] Add immutable proof-state and transformation-step records with explicit rule IDs, side-condition metadata, and equivalence/implication direction labels.
-- [x] Connect the polynomial equation-to-zero rule to the general transition record.
-- [x] Independently recompute this rule's output state and enforce its equivalence semantics and empty side-condition set.
-- [ ] Expand to additional rules only after their preconditions and semantics are specified.
+- [x] Implement the exact polynomial equation-to-zero normalization rule.
+- [x] Implement exact rational-root factorization for supported univariate quadratics.
+- [x] Implement exact univariate linear-equation solving over the rational coefficient field.
+- [x] Record rule identifiers, versions, equivalence semantics, and side-condition metadata.
+- [x] Add separate registered checkers that compare exact polynomial residuals, expand proposed factors, or independently verify the unique linear root.
+- [x] Preserve assumptions and enforce declared integer/natural domains plus nonzero/positive restrictions in the linear solver and its checker.
+- [ ] Expand the rule library to identities, substitution, elimination, rational equations, and inequalities with explicit side conditions.
 
-**Acceptance for this slice:** the normalization rule and its one-rule transition checker have positive, negative, tampering, wrong-input, and unsupported-expression tests. The transition checker is deliberately limited to this rule; it is not general proof verification.
+**Acceptance boundary:** the implemented rules have focused positive, negative, unsupported-input, and tampering tests. The checkers are independent of the transformation producers, but share the exact AST-to-polynomial conversion substrate. This is a narrow trusted kernel, not a general proof verifier.
+ 
+### M3 — Independent verification and symbolic search
 
-### M3 — Independent verification
+- [x] Register a separate checker for every currently supported transformation rule.
+- [x] Fail closed on unknown rules, checker exceptions, and rejected transitions.
+- [x] Generate only candidates that match the requested source state and pass their registered checker.
+- [x] Implement deterministic bounded breadth-first search with replayable successful paths.
+- [x] Add typed exact equation-solution goals while retaining callable-goal compatibility.
+- [x] Add an opt-in conservative polynomial state key that preserves assumptions and declared domains.
+- [x] Add depth, expanded-node, and cooperative monotonic wall-clock budgets with explicit terminal statuses.
+- [ ] Extend typed goals to identities, inequalities, systems, and multi-part Olympiad objectives.
+- [ ] Measure baseline solve coverage and failure modes on generated problems.
 
-- Verify rule applications and side conditions.
-- Distinguish equivalence from one-way implication.
-- Add adversarial invalid-step tests, including unsafe cancellation and sign-sensitive inequality changes.
+The current search is incomplete beyond its rule library and resource budgets. The default state key is structural; the optional polynomial key only merges supported equations with identical exact normalized residuals and identical assumptions/domains. The wall-clock budget cannot interrupt one rule or checker call.
 
-**Acceptance:** invalid transformations in the test suite are rejected for the intended reason by an independent checker.
+### M4 — Dataset and evaluation
 
-### M4 — Symbolic search baseline
+- [ ] Define versioned problem/trace records with source, license, generator, rule, and verifier provenance.
+- [ ] Generate synthetic examples only from registered rules and retain complete verified traces.
+- [ ] Add problem-family/template-level train, validation, and test splits with leakage checks.
+- [ ] Establish a held-out evaluation protocol and report denominators, failures, timeouts, and resource conditions.
 
-- Add deterministic search with budgets and trace output.
-- Evaluate on generated, verified problems and a carefully curated development set.
-
-**Acceptance:** baseline results are reproducible and include failures and timeouts.
+**Acceptance:** every generated transition passes the independent checker; every record has provenance; evaluation is reproducible and reports failures as well as successes.
 
 ### M5 — Dataset pipeline
 
@@ -286,6 +294,10 @@ Open decisions for implementation include the Python version and packaging layou
 
 ## 11. Current status
 
-The initial M1 foundation contains immutable nodes for rational constants, symbols, sums, products, and powers; explicit domain labels; symbol assumptions; and typed equations and inequalities. The M2 foundation contains exact sparse polynomial normalization, one equation-to-zero rule that emits a structured transition, and a narrow checker that independently recomputes the output state, enforces equivalence semantics, and rejects non-empty side conditions. Generic transition records still do not verify arbitrary rules or prove general logical entailment.
+The formal core now includes immutable rational, symbol, sum, product, and power nodes; typed equations and order relations; exact sparse multivariate polynomial conversion; and proof states carrying assumptions and optional per-symbol number-domain declarations. Natural numbers are defined as non-negative integers. The initial symbolic rule set consists of polynomial equation-to-zero normalization, rational-root factorization of supported univariate quadratics, and exact univariate linear-equation solving. The linear solver refuses roots that violate declared integer/natural domains or nonzero/positive assumptions.
 
-These components do not yet provide a general proof verifier, parser, search engine, dataset, model, or training pipeline. The next task is to extend verification to additional rule families, beginning with adversarial tests for unsafe cancellation and sign-sensitive inequality transformations. The geometry implementation remains untouched.
+Each registered rule has a separate checker. The polynomial checker compares exact source and target residuals; the factorization checker expands the proposed product; and the linear checker independently establishes the degree-one variable, checks the proposed rational root by substitution, and enforces the relevant domain restrictions. These checkers still share the AST-to-polynomial conversion substrate, which remains part of the trusted core.
+
+Verified candidate generation and deterministic bounded breadth-first search are implemented, with replayable solution paths, typed exact equation-solution goals, conservative optional polynomial state keys, and depth/node/cooperative-time budgets. The current system has a passing 108-test CI suite. This is software validation, not evidence of Olympiad-level solve coverage or performance.
+
+No natural-language parser, broad rule library, general proof verifier, synthetic dataset pipeline, learned policy, or reported benchmark exists yet. The inherited geometry implementation remains intact as provenance/reference material.
