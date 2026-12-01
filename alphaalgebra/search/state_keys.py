@@ -17,6 +17,7 @@ def canonical_polynomial_state_key(state: ProofState) -> tuple:
         tuple(sorted(state.assumptions.nonzero)),
         tuple(sorted(state.assumptions.positive)),
         tuple(sorted(state.assumptions.integer)),
+        tuple((name, domain.value) for name, domain in state.assumptions.domains),
     )
     relation_keys = []
     for relation in state.relations:
