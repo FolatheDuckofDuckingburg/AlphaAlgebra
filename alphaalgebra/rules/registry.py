@@ -4,6 +4,11 @@ from dataclasses import dataclass, field
 from typing import Callable
 
 from alphaalgebra.core.proof_state import TransformationStep
+from alphaalgebra.verification.rule_checkers import (
+    verify_linear_equation_solution,
+    verify_polynomial_equation_to_zero,
+    verify_rational_quadratic_factorization,
+)
 from .base import TransformationRule
 
 StepChecker = Callable[[TransformationStep], bool]
@@ -52,11 +57,6 @@ class RuleRegistry:
 
 def default_rule_registry() -> RuleRegistry:
     """Build a fresh registry with only independently checked initial rules."""
-    from alphaalgebra.core.transformations import (
-        verify_polynomial_equation_step,
-        verify_rational_quadratic_factorization_step,
-        verify_linear_equation_solution_step,
-    )
     from .polynomial import (
         PolynomialEquationToZeroRule,
         RationalQuadraticFactorizationRule,
@@ -64,13 +64,16 @@ def default_rule_registry() -> RuleRegistry:
     )
 
     registry = RuleRegistry()
-    registry.register(PolynomialEquationToZeroRule(), verify_polynomial_equation_step)
+    registry.register(
+        PolynomialEquationToZeroRule(),
+        verify_polynomial_equation_to_zero,
+    )
     registry.register(
         RationalQuadraticFactorizationRule(),
-        verify_rational_quadratic_factorization_step,
+        verify_rational_quadratic_factorization,
     )
     registry.register(
         LinearEquationSolvingRule(),
-        verify_linear_equation_solution_step,
+        verify_linear_equation_solution,
     )
     return registry
