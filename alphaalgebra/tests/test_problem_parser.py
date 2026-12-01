@@ -24,8 +24,8 @@ class PolynomialProblemParserTests(unittest.TestCase):
         self.assertEqual(
             polynomial_from_expr(expression).terms,
             (
-                ((("x", 1),), Fraction(5)),
                 ((), Fraction(-3)),
+                ((("x", 1),), Fraction(5)),
             ),
         )
 
@@ -34,8 +34,8 @@ class PolynomialProblemParserTests(unittest.TestCase):
         self.assertEqual(
             polynomial_from_expr(expression).terms,
             (
-                ((("x", 1),), Fraction(1, 2)),
                 ((), Fraction(1, 3)),
+                ((("x", 1),), Fraction(1, 2)),
             ),
         )
 
@@ -44,9 +44,9 @@ class PolynomialProblemParserTests(unittest.TestCase):
         self.assertEqual(
             polynomial_from_expr(expression).terms,
             (
-                ((("x", 2),), Fraction(1)),
-                ((("x", 1),), Fraction(2)),
                 ((), Fraction(1)),
+                ((("x", 1),), Fraction(2)),
+                ((("x", 2),), Fraction(1)),
             ),
         )
 
