@@ -4,11 +4,6 @@ from dataclasses import dataclass, field
 from typing import Callable
 
 from alphaalgebra.core.proof_state import TransformationStep
-from alphaalgebra.verification.rule_checkers import (
-    verify_linear_equation_solution,
-    verify_polynomial_equation_to_zero,
-    verify_rational_quadratic_factorization,
-)
 from .base import TransformationRule
 
 StepChecker = Callable[[TransformationStep], bool]
@@ -56,7 +51,16 @@ class RuleRegistry:
 
 
 def default_rule_registry() -> RuleRegistry:
-    """Build a fresh registry with only independently checked initial rules."""
+    """Build a fresh registry with only independently checked initial rules.
+
+    Imports are local to avoid a package-initialization cycle: the verification
+    package also exposes the dispatcher, which uses RuleRegistry for dispatch.
+    """
+    from alphaalgebra.verification.rule_checkers import (
+        verify_linear_equation_solution,
+        verify_polynomial_equation_to_zero,
+        verify_rational_quadratic_factorization,
+    )
     from .polynomial import (
         PolynomialEquationToZeroRule,
         RationalQuadraticFactorizationRule,
