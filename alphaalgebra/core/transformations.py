@@ -337,6 +337,11 @@ def apply_linear_equation_solution(state: ProofState) -> TransformationStep:
     if solution is None:
         raise ValueError("equation is not a supported non-constant univariate linear equation")
     variable, value = solution
+    domain = state.assumptions.domain_of(variable)
+    if state.assumptions.is_integer(variable) and value.denominator != 1:
+        raise ValueError("the exact solution is outside the declared integer domain")
+    if domain is not None and domain.value == "natural" and value < 0:
+        raise ValueError("the exact solution is outside the declared natural domain")
     after = ProofState((Equation(Symbol(variable), Rational(value)),), state.assumptions)
     return TransformationStep(
         rule_id=RULE_SOLVE_LINEAR_EQUATION,
