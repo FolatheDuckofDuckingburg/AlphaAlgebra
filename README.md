@@ -4,7 +4,7 @@
 
 AlphaAlgebra explores how explicit mathematical representations, symbolic transformations, and independently checkable proof steps can support algebra problem solving. The initial target is olympiad-style algebra, developed incrementally from a small, testable formal core.
 
-> **Project status:** experimental symbolic prototype. The repository preserves the inherited AlphaGeometry codebase and its provenance while developing a separate AlphaAlgebra package. The package includes typed expression/relation models, exact sparse polynomial normalization, per-symbol number domains and assumptions, exact univariate linear solving, exact rational-root quadratic factorization, and polynomial equation normalization. Each of the three registered rules has a separate exact checker. Verified candidate generation and bounded deterministic breadth-first search support a typed equation-solution goal, conservative optional polynomial state keys, and depth/node/cooperative-time budgets. This remains a narrow prototype: it has no natural-language parser, broad Olympiad rule library, synthetic-data pipeline, trained model, or reported solve benchmark.
+> **Project status:** v0.1.0 symbolic prototype. The package includes a typed exact-polynomial core, per-symbol domains and assumptions, a parser and renderer for single polynomial relations, three registered transformations with separate exact checkers, typed solution/identity/factorization goals, verified bounded breadth-first search, and a command-line interface. A deterministic synthetic generator covers six narrow problem families; the evaluation engine rechecks returned proofs, records search metrics and provenance, and supports family-level data splits. The current CI suite contains 133 tests. This is a completed first prototype milestone for the supported fragment, not a general Olympiad algebra solver. It does not yet support natural-language statements, systems, symbolic denominators, general rational equations, or inequalities; no learned policy or official Olympiad benchmark is included.
 
 ## Relationship to AlphaGeometry
 
@@ -33,75 +33,88 @@ The architecture is hybrid from the outset: symbolic candidate generation and in
 
 ## Current scope
 
-The formal core supports exact rational constants, symbolic variables, arithmetic expression trees, explicit mathematical domains and assumptions, equations and order relations, and immutable proof-state/transition records. An initial exact sparse polynomial representation can expand and collect expressions built from these nodes using non-negative integer powers.
+The supported input fragment consists of one equation or order relation over exact polynomial expressions. The parser supports rational and decimal constants, identifiers, addition, subtraction, multiplication, division by a nonzero rational constant, parentheses, implicit multiplication, and non-negative integer powers.
 
-The proof-state records distinguish equivalence from forward and reverse implication at the metadata level. Registered checkers independently verify the three implemented rules; generic transition records and unregistered rules do not establish their own mathematical validity, and side-condition strings are not interpreted by a general proof verifier.
+The registered transformation rules are:
+- Polynomial equation-to-zero normalization.
+- Exact factorization of supported univariate quadratics with rational roots.
+- Exact solving of supported univariate linear equations, subject to declared domains and assumptions.
 
-Out of scope for the initial foundation are a general-purpose computer algebra system, unrestricted theorem proving, and unchecked neural generation of proofs.
-
-## Repository layout
+The goal layer includes exact equation solutions, polynomial identities, and rational-root quadratic factorization. The search engine accepts only candidate transitions that pass their registered checker. The CLI exposes parsing, supported linear solving, supported quadratic factorization, a## Repository layout
 
 ```text
 alphaalgebra/
-  __init__.py
+  __main__.py
   core/
-    __init__.py
-    assumptions.py
     ast.py
+    assumptions.py
     domains.py
     polynomial.py
     proof_state.py
     relations.py
     transformations.py
+  problem/
+    goals.py
+    parser.py
+    renderer.py
   rules/
     base.py
     polynomial.py
     registry.py
   verification/
+    rule_checkers.py
     verifier.py
   search/
     candidates.py
     symbolic.py
+    state_keys.py
+  data/
+    synthetic.py
+  evaluation/
+    symbolic.py
   tests/
-    test_assumptions.py
-    test_ast.py
-    test_relations.py
-    test_polynomial.py
-    test_proof_state.py
-    test_transformations.py
 docs/
   ALPHAALGEBRA_SPEC.md
   ARCHITECTURE_OVERHAUL.md
-  UPSTREAM_ALPHA_GEOMETRY_README.md
-.github/
-  workflows/
-    alphaalgebra-tests.yml
+  SYNTHETIC_BASELINE.md
 ```
+
 
 The original geometry implementation remains in the repository root for provenance and reference. The AlphaAlgebra package is kept separate from those geometry modules.
 
 ## Development
 
-The initial core uses only the Python standard library. Requirements: Python 3.10 or newer.
+Requirements: Python 3.10 or newer. The initial package uses only the Python standard library.
 
-Run the foundation tests from the repository root:
+Install from the repository root:
+
+```bash
+python -m pip install -e .
+```
+
+Run the tests:
 
 ```bash
 python -m unittest discover -s alphaalgebra/tests -v
 ```
 
-The tests exercise data-model invariants, exact polynomial normalization, independently checked polynomial-equation normalization and rational-root quadratic factorization, exact linear equation solving, verified candidate generation, typed goals, canonical state keys, and bounded-search control flow. Passing them does not establish general theorem-proving capability.
+The editable install provides the `alphaalgebra` command. From the repository root, `python -m alphaalgebra` is also available.
 
-## Roadmap
+### Quickstart
 
-1. **Formal core:** typed expressions, domains, assumptions, and relations.
-2. **Transformation kernel:** explicit rewrite rules with preconditions and side conditions.
-3. **Proof representation and verifier:** independently check each transformation and preserve constraints.
-4. **Symbolic baseline:** bounded, deterministic search with measurable resource limits. The current baseline uses breadth-first traversal, structural state keys, duplicate suppression, verified transitions only, and explicit depth/node budgets and an optional cooperative wall-clock budget.
-5. **Dataset and evaluation:** trace provenance, prevent template leakage, and report failures as well as successes.
-6. **Learned guidance experiment:** compare against the symbolic baseline without making the learned model the correctness authority.
+```bash
+alphaalgebra parse "2x + 1 = 7"
+alphaalgebra solve "2x + 1 = 7"
+alphaalgebra solve "2x + 1 = 7" --domain integer
+alphaalgebra factor "x^2 - 5x + 6 = 0"
+alphaalgebra benchmark --## Roadmap
 
-See the [technical specification](docs/ALPHAALGEBRA_SPEC.md) for the research question, scope, and evaluation plan, and the [architecture overhaul](docs/ARCHITECTURE_OVERHAUL.md) for the hybrid design, inherited-code audit, package boundaries, and milestones.
+1. **v0.1.0 symbolic prototype — complete for the documented fragment:** exact polynomial AST, domain-aware assumptions, parser/renderer, three independently checked rules, typed goals, bounded search, CLI, synthetic generation, and family-aware evaluation.
+2. **Broaden symbolic mathematics:** add substitution, elimination, systems, rational equations, and inequalities with explicit preconditions and independent checkers.
+3. **External evaluation:** curate held-out Olympiad algebra problems with source/licensing review, then report solve coverage and failure categories.
+4. **Learned guidance experiment:** only after a meaningful symbolic baseline and measured search bottleneck exist; compare under matched budgets without making the model a correctness authority.
+
+See the [technical specification](docs/ALPHAALGEBRA_SPEC.md), [architecture overhaul](docs/ARCHITECTURE_OVERHAUL.md), and [synthetic baseline protocol](docs/SYNTHETIC_BASELINE.md).
 
 ## Provenance and licensing
 
