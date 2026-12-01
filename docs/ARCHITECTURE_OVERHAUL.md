@@ -220,24 +220,27 @@ No inherited geometry file should be deleted as part of the initial architecture
 
 ## 10. Existing AlphaAlgebra foundation
 
-The current `alphaalgebra/core` package already provides:
+The current `alphaalgebra` package provides:
 
 - Immutable expression nodes for rationals, symbols, sums, products, and powers
 - Explicit per-symbol number-domain declarations attached to proof-state assumptions
-- Symbol assumptions
-- Typed equation and order relations
+- Typed equations and order relations
 - Exact sparse multivariate polynomial normalization
-- A narrow polynomial equation-to-zero transformation
-- Separate exact checkers for polynomial normalization, rational quadratic factorization, and univariate linear solving
+- A parser and renderer for single polynomial expressions and relations
+- Exact polynomial equation-to-zero normalization, rational-root univariate quadratic factorization, and univariate linear-equation solving
+- Separate exact checkers for all three registered transformations
+- Typed equation-solution, polynomial-identity, quadratic-factorization, and isolated-variable goals
+- Verified candidate generation and bounded breadth-first symbolic search
+- A CLI for parsing, supported solving/factorization, and synthetic benchmarking
+- Six deterministic synthetic problem families, family-level data splits, and an evaluation engine that independently rechecks returned proof paths
 
 Important limitations remain:
 
-- No natural-language parser; a typed exact equation-solution goal interface exists
-- An initial rule registry with independently checked polynomial normalization, rational-root quadratic factorization, and univariate linear equation solving; no broad rule library
+- No natural-language parser, system parser, or general rational-expression parser
+- No broad rule library: substitution, elimination, systems, symbolic-denominator equations, and inequalities are not implemented
 - No general-purpose proof verifier; the registered rule checkers cover only the three implemented transformations and share the AST-to-polynomial conversion substrate
-- Exact factorization is limited to univariate quadratics with rational roots; linear solving is limited to univariate degree-one polynomial equations. No substitution, elimination, rational-equation, or inequality rule engine exists
-- No general algebra solver; an initial bounded symbolic search kernel now exists
-- No synthetic-data pipeline or learned model
+- Exact factorization is limited to univariate quadratics with rational roots; linear solving is limited to univariate degree-one polynomial equations
+- No learned policy or official Olympiad benchmark; the synthetic evaluation is deliberately matched to the current narrow rule set
 
 The transition records for unimplemented rules are metadata only. The existing checker must not be generalized by simply trusting rule names or descriptive side-condition strings.
 
@@ -267,15 +270,30 @@ The transition records for unimplemented rules are metadata only. The existing c
 - [x] Add an opt-in canonical key for supported polynomial equation states, preserving assumptions.
 - [x] Add a cooperative monotonic wall-clock budget and a distinct time-limit status.
 - [x] Preserve explicit per-symbol domains in canonical state identity.
-- [ ] Extend typed goals to identities, inequalities, systems, and multi-part Olympiad objectives.
-- [ ] Measure baseline solve coverage and failure modes on generated problems.
+- [x] Add typed goals for polynomial identities and rational-root quadratic factorization, alongside exact equation solutions.
+- [x] Add a deterministic synthetic baseline with six narrow families, family-level splits, and independent proof-path rechecking.
+- [ ] Extend typed goals to inequalities, systems, and multi-part Olympiad objectives.
+- [ ] Measure solve coverage and failure modes on held-out external Olympiad problems.
 
 The current implementation is an initial search kernel, not a capable Olympiad solver. Its default state key is structural; the opt-in polynomial key only canonicalizes supported equations by exact residual and preserves assumptions/domains. The search accepts a cooperative wall-clock budget but cannot interrupt a single long-running rule/checker. Neural policy and a broad algebra rule library remain future work.
 
-### M4 — Dataset and evaluation
-- Build provenance-aware synthetic trace generation.
-- Define topic-level and template-family splits.
-- Establish held-out Olympiad evaluation protocol.
+### M4 — Synthetic data and symbolic baseline
+
+- [x] Generate six deterministic linear and rational-root quadratic problem families with explicit seeds and provenance.
+- [x] Record assumptions/domains, typed goals, expected rule IDs, and generator version.
+- [x] Verify each expected first-step candidate before returning generated examples.
+- [x] Add family-level split enforcement to prevent generator-family leakage.
+- [x] Evaluate bounded search and independently recheck every returned proof path.
+- [x] Emit JSON evaluation records with budgets, rule IDs, generator versions, seeds, and per-family metrics.
+- [x] Add an installable CLI entry point for parse, solve, factor, and benchmark workflows.
+
+**Boundary:** this milestone is complete for a synthetic regression fixture. The generated families are intentionally aligned with the current rules and do not establish Olympiad-level performance or generalization.
+
+### M5 — External mathematical coverage and evaluation
+
+- [ ] Expand rules to substitution, elimination, systems, rational equations, and inequalities with explicit conditions.
+- [ ] Curate external Olympiad algebra problems with provenance and redistribution review.
+- [ ] Evaluate held-out problem families and report solve coverage, proof validity, resource use, and failures.
 
 ### M5 — Neural guidance
 - Adapt or replace the inherited model stack behind the policy interface.
