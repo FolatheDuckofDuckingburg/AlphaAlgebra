@@ -16,6 +16,20 @@ class Goal(Protocol):
         """Return whether the state establishes this goal."""
 
 
+def _rational_satisfies_assumptions(state: ProofState, variable: str, value) -> bool:
+    assumptions = state.assumptions
+    domain = assumptions.domain_of(variable)
+    if assumptions.is_integer(variable) and value.denominator != 1:
+        return False
+    if domain is not None and domain.value == "natural" and value < 0:
+        return False
+    if assumptions.is_nonzero(variable) and value == 0:
+        return False
+    if assumptions.is_positive(variable) and value <= 0:
+        return False
+    return True
+
+
 @dataclass(frozen=True, slots=True)
 class EquationSolutionGoal:
     """Goal asserting that one variable has one exact rational solution."""
