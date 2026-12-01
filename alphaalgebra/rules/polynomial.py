@@ -90,6 +90,10 @@ class LinearEquationSolvingRule:
                 return False
             if domain is not None and domain.value == "natural" and value < 0:
                 return False
+            if state.assumptions.is_nonzero(variable) and value == 0:
+                return False
+            if state.assumptions.is_positive(variable) and value <= 0:
+                return False
             return True
         except (TypeError, ValueError):
             return False
