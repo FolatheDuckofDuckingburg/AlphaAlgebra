@@ -110,11 +110,34 @@ class QuadraticFactorizationGoal:
         variable = next(iter(variables))
         if self.variable is not None and variable != self.variable:
             return False
-        return (
-            bool(polynomial.terms)
-            and max(sum(exponent for _, exponent in monomial) for monomial, _ in polynomial.terms) == 2
-            and all(
-                all(name == variable for name, _ in monomial)
-                for monomial, _ in polynomial.terms
+        degree = max(
+            sum(exponent for _, exponent in monomial)
+            for monomial, _ in polynomial.terms
+        ) if polynomial.terms else 0
+        if degree != 2:
+            return False
+
+        linear_factor_count = 0
+        for factor in relation.left.factors:
+            try:
+                factor_polynomial = polynomial_from_expr(factor)
+            except (TypeError, ValueError, AttributeError):
+                return False
+            if not factor_polynomial.terms:
+                return False
+            factor_variables = {
+                name
+                for monomial, _ in factor_polynomial.terms
+                for name, _ in monomial
+            }
+            if factor_variables - {variable}:
+                return False
+            factor_degree = max(
+                sum(exponent for _, exponent in monomial)
+                for monomial, _ in factor_polynomial.terms
             )
-        )
+            if factor_degree == 1:
+                linear_factor_count += 1
+            elif factor_degree != 0:
+                return False
+        return linear_factor_count == 2
