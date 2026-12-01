@@ -78,6 +78,16 @@ class EquationSolutionGoalTests(unittest.TestCase):
         self.assertEqual(result.status, SearchStatus.SOLVED)
         self.assertEqual(result.proof[0].rule_id, "factor_rational_quadratic")
 
+    def test_quadratic_factorization_goal_rejects_unfactored_quadratic_product(self):
+        x = Symbol("x")
+        disguised = ProofState((
+            Equation(
+                Multiply((Rational(2), Power(x, Rational(2)))),
+                Rational(0),
+            ),
+        ))
+        self.assertFalse(QuadraticFactorizationGoal("x").is_satisfied(disguised))
+
     def test_goal_validates_fields(self):
         with self.assertRaises(ValueError):
             EquationSolutionGoal(" ", Rational(1))
