@@ -64,6 +64,15 @@ class SyntheticExample:
             "source_kind": "synthetic",
             "redistribution": "generated",
             "initial_state": render_state(self.initial_state),
+            "assumptions": {
+                "nonzero": sorted(self.initial_state.assumptions.nonzero),
+                "positive": sorted(self.initial_state.assumptions.positive),
+                "integer": sorted(self.initial_state.assumptions.integer),
+                "domains": {
+                    name: domain.value
+                    for name, domain in self.initial_state.assumptions.domains
+                },
+            },
             "goal": goal_record,
             "expected_rule_id": self.expected_rule_id,
         }
