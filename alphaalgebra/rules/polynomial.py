@@ -79,8 +79,18 @@ class LinearEquationSolvingRule:
                 normalize_polynomial_equation,
                 solve_linear_equation_residual,
             )
-            residual = normalize_polynomial_equation(state.relations[0]).residual
-            return solve_linear_equation_residual(residual) is not None
+            solution = solve_linear_equation_residual(
+                normalize_polynomial_equation(state.relations[0]).residual
+            )
+            if solution is None:
+                return False
+            variable, value = solution
+            domain = state.assumptions.domain_of(variable)
+            if state.assumptions.is_integer(variable) and value.denominator != 1:
+                return False
+            if domain is not None and domain.value == "natural" and value < 0:
+                return False
+            return True
         except (TypeError, ValueError):
             return False
 
