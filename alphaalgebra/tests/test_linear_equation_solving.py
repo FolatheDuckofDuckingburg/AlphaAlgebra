@@ -158,6 +158,22 @@ class LinearEquationSolvingTests(unittest.TestCase):
         )
         self.assertFalse(verify_step(forged, default_rule_registry()).valid)
 
+    def test_checker_rejects_roots_that_violate_nonzero_or_positive_assumptions(self):
+        for assumptions in (
+            Assumptions(nonzero=frozenset({"x"})),
+            Assumptions(positive=frozenset({"x"})),
+        ):
+            with self.subTest(assumptions=assumptions):
+                state = ProofState((Equation(self.x, Rational(0)),), assumptions)
+                forged = TransformationStep(
+                    rule_id=RULE_SOLVE_LINEAR_EQUATION,
+                    before=state,
+                    after=ProofState((Equation(self.x, Rational(0)),), assumptions),
+                    semantics=RelationSemantics.EQUIVALENCE,
+                    side_conditions=(),
+                )
+                self.assertFalse(verify_step(forged, default_rule_registry()).valid)
+
     def test_rule_is_registered_and_verifier_accepts_transition(self):
         state = self.state(Add((Multiply((Rational(7), self.x)), Rational(-14))))
         registry = default_rule_registry()
