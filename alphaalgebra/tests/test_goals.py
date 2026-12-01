@@ -5,7 +5,7 @@ from alphaalgebra.core.assumptions import Assumptions
 from alphaalgebra.core.domains import Domain
 from alphaalgebra.core.proof_state import ProofState
 from alphaalgebra.core.relations import Equation
-from alphaalgebra.problem import EquationSolutionGoal, PolynomialIdentityGoal
+from alphaalgebra.problem import EquationSolutionGoal, PolynomialIdentityGoal, QuadraticFactorizationGoal
 from alphaalgebra.rules import default_rule_registry
 from alphaalgebra.search import SearchStatus, bounded_symbolic_search
 
@@ -55,6 +55,38 @@ class EquationSolutionGoalTests(unittest.TestCase):
         self.assertTrue(PolynomialIdentityGoal().is_satisfied(identity_state))
         self.assertFalse(PolynomialIdentityGoal().is_satisfied(false_state))
         self.assertFalse(PolynomialIdentityGoal().is_satisfied(object()))
+
+    def test_quadratic_factorization_goal_search_integration(self):
+        x = Symbol("x")
+        state = ProofState((
+            Equation(
+                Add((
+                    Power(x, Rational(2)),
+                    Multiply((Rational(-5), x)),
+                    Rational(6),
+                )),
+                Rational(0),
+            ),
+        ))
+        result = bounded_symbolic_search(
+            state,
+            QuadraticFactorizationGoal("x"),
+            default_rule_registry(),
+            max_depth=1,
+            max_expanded_nodes=10,
+        )
+        self.assertEqual(result.status, SearchStatus.SOLVED)
+        self.assertEqual(result.proof[0].rule_id, "factor_rational_quadratic")
+
+    def test_quadratic_factorization_goal_rejects_unfactored_quadratic_product(self):
+        x = Symbol("x")
+        disguised = ProofState((
+            Equation(
+                Multiply((Rational(2), Power(x, Rational(2)))),
+                Rational(0),
+            ),
+        ))
+        self.assertFalse(QuadraticFactorizationGoal("x").is_satisfied(disguised))
 
     def test_goal_validates_fields(self):
         with self.assertRaises(ValueError):

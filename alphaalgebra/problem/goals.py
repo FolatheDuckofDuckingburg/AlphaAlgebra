@@ -3,7 +3,7 @@
 from dataclasses import dataclass
 from typing import Protocol
 
-from alphaalgebra.core.ast import Rational, Symbol
+from alphaalgebra.core.ast import Multiply, Rational, Symbol
 from alphaalgebra.core.proof_state import ProofState
 from alphaalgebra.core.polynomial import polynomial_from_expr
 from alphaalgebra.core.relations import Equation
@@ -72,3 +72,72 @@ class PolynomialIdentityGoal:
             )
         except (TypeError, ValueError, AttributeError):
             return False
+
+
+@dataclass(frozen=True, slots=True)
+class QuadraticFactorizationGoal:
+    """Goal asserting that a univariate quadratic equation is in product form."""
+
+    variable: str | None = None
+
+    def __post_init__(self) -> None:
+        if self.variable is not None and (
+            not isinstance(self.variable, str) or not self.variable.strip()
+        ):
+            raise ValueError("variable must be None or a non-empty string")
+
+    def is_satisfied(self, state: ProofState) -> bool:
+        if not isinstance(state, ProofState) or len(state.relations) != 1:
+            return False
+        relation = state.relations[0]
+        if not (
+            isinstance(relation, Equation)
+            and isinstance(relation.left, Multiply)
+            and relation.right == Rational(0)
+        ):
+            return False
+        try:
+            polynomial = polynomial_from_expr(relation.left)
+        except (TypeError, ValueError, AttributeError):
+            return False
+        variables = {
+            name
+            for monomial, _ in polynomial.terms
+            for name, _ in monomial
+        }
+        if len(variables) != 1:
+            return False
+        variable = next(iter(variables))
+        if self.variable is not None and variable != self.variable:
+            return False
+        degree = max(
+            sum(exponent for _, exponent in monomial)
+            for monomial, _ in polynomial.terms
+        ) if polynomial.terms else 0
+        if degree != 2:
+            return False
+
+        linear_factor_count = 0
+        for factor in relation.left.factors:
+            try:
+                factor_polynomial = polynomial_from_expr(factor)
+            except (TypeError, ValueError, AttributeError):
+                return False
+            if not factor_polynomial.terms:
+                return False
+            factor_variables = {
+                name
+                for monomial, _ in factor_polynomial.terms
+                for name, _ in monomial
+            }
+            if factor_variables - {variable}:
+                return False
+            factor_degree = max(
+                sum(exponent for _, exponent in monomial)
+                for monomial, _ in factor_polynomial.terms
+            )
+            if factor_degree == 1:
+                linear_factor_count += 1
+            elif factor_degree != 0:
+                return False
+        return linear_factor_count == 2
