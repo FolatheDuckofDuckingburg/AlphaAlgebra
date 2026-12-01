@@ -4,7 +4,7 @@
 
 AlphaAlgebra explores how explicit mathematical representations, symbolic transformations, and independently checkable proof steps can support algebra problem solving. The initial target is olympiad-style algebra, developed incrementally from a small, testable formal core.
 
-> **Project status:** early foundations. The repository currently contains the inherited AlphaGeometry codebase and an initial AlphaAlgebra specification. The AlphaAlgebra package includes typed expression and relation models, assumptions, exact sparse polynomial normalization, a polynomial-equation normalization rule, exact rational-root quadratic factorization, and exact univariate linear-equation solving, each with a rule-specific recomputation checker. It also includes typed exact equation-solution goals, an opt-in conservative canonical polynomial state key, and a cooperative wall-clock budget for bounded search. The transition records remain descriptive data structures outside these registered, narrowly scoped rules; this is not a general proof verifier. The package now includes deterministic verified-candidate generation and a bounded breadth-first symbolic search baseline. This is not yet a general algebra solver; there is no trained model or reported solving benchmark.
+> **Project status:** experimental symbolic prototype. The repository preserves the inherited AlphaGeometry codebase and its provenance while developing a separate AlphaAlgebra package. The package includes typed expression/relation models, exact sparse polynomial normalization, per-symbol number domains and assumptions, exact univariate linear solving, exact rational-root quadratic factorization, and polynomial equation normalization. Each of the three registered rules has a separate exact checker. Verified candidate generation and bounded deterministic breadth-first search support a typed equation-solution goal, conservative optional polynomial state keys, and depth/node/cooperative-time budgets. This remains a narrow prototype: it has no natural-language parser, broad Olympiad rule library, synthetic-data pipeline, trained model, or reported solve benchmark.
 
 ## Relationship to AlphaGeometry
 
@@ -35,7 +35,7 @@ The architecture is hybrid from the outset: symbolic candidate generation and in
 
 The formal core supports exact rational constants, symbolic variables, arithmetic expression trees, explicit mathematical domains and assumptions, equations and order relations, and immutable proof-state/transition records. An initial exact sparse polynomial representation can expand and collect expressions built from these nodes using non-negative integer powers.
 
-The proof-state records distinguish equivalence from forward and reverse implication at the metadata level. They do not yet establish those relationships, interpret side-condition strings, or verify arbitrary transitions.
+The proof-state records distinguish equivalence from forward and reverse implication at the metadata level. Registered checkers independently verify the three implemented rules; generic transition records and unregistered rules do not establish their own mathematical validity, and side-condition strings are not interpreted by a general proof verifier.
 
 Out of scope for the initial foundation are a general-purpose computer algebra system, unrestricted theorem proving, and unchecked neural generation of proofs.
 
