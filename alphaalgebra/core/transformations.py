@@ -342,6 +342,10 @@ def apply_linear_equation_solution(state: ProofState) -> TransformationStep:
         raise ValueError("the exact solution is outside the declared integer domain")
     if domain is not None and domain.value == "natural" and value < 0:
         raise ValueError("the exact solution is outside the declared natural domain")
+    if state.assumptions.is_nonzero(variable) and value == 0:
+        raise ValueError("the exact solution violates the declared nonzero assumption")
+    if state.assumptions.is_positive(variable) and value <= 0:
+        raise ValueError("the exact solution violates the declared positivity assumption")
     after = ProofState((Equation(Symbol(variable), Rational(value)),), state.assumptions)
     return TransformationStep(
         rule_id=RULE_SOLVE_LINEAR_EQUATION,
