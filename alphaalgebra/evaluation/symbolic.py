@@ -1,6 +1,6 @@
 """Reproducible evaluation utilities for the symbolic AlphaAlgebra baseline."""
 
-from dataclasses import dataclass
+from dataclasses import asdict, dataclass
 from time import perf_counter
 
 from alphaalgebra.data.synthetic import SyntheticExample
@@ -46,6 +46,36 @@ class EvaluationSummary:
 class EvaluationReport:
     rows: tuple[EvaluationRow, ...]
     summary: EvaluationSummary
+    max_depth: int
+    max_expanded_nodes: int
+    max_seconds: float | None
+    rule_ids: tuple[str, ...]
+    generator_versions: tuple[str, ...]
+    seeds: tuple[int, ...]
+
+    def to_record(self) -> dict:
+        """Return a JSON-compatible report with configuration and provenance."""
+        return {
+            "evaluation_version": "0.1.0",
+            "configuration": {
+                "max_depth": self.max_depth,
+                "max_expanded_nodes": self.max_expanded_nodes,
+                "max_seconds": self.max_seconds,
+                "rule_ids": list(self.rule_ids),
+            },
+            "generator_versions": list(self.generator_versions),
+            "seeds": list(self.seeds),
+            "summary": {
+                "total": self.summary.total,
+                "solved": self.summary.solved,
+                "valid_proofs": self.summary.valid_proofs,
+                "solve_rate": self.summary.solve_rate,
+                "valid_proof_rate": self.summary.valid_proof_rate,
+                "mean_expanded_nodes": self.summary.mean_expanded_nodes,
+                "by_family": [asdict(item) for item in self.summary.by_family],
+            },
+            "rows": [asdict(row) for row in self.rows],
+        }
 
 
 @dataclass(frozen=True, slots=True)
@@ -65,6 +95,8 @@ def split_examples_by_family(
     """Split by entire generator families to prevent family leakage."""
     if not isinstance(examples, tuple) or not examples:
         raise ValueError("examples must be a non-empty tuple")
+    if not all(isinstance(example, SyntheticExample) for example in examples):
+        raise TypeError("examples must contain SyntheticExample values")
     groups = (train_families, validation_families, test_families)
     flattened = tuple(family for group in groups for family in group)
     if len(set(flattened)) != len(flattened):
@@ -74,9 +106,6 @@ def split_examples_by_family(
     if not present.issubset(assigned):
         missing = sorted(present - assigned)
         raise ValueError(f"every example family must be assigned to a split: {missing}")
-    if not all(isinstance(example, SyntheticExample) for example in examples):
-        raise TypeError("examples must contain SyntheticExample values")
-
     return DatasetSplit(
         train=tuple(example for example in examples if example.family in train_families),
         validation=tuple(example for example in examples if example.family in validation_families),
@@ -160,4 +189,13 @@ def evaluate_synthetic_examples(
         mean_expanded_nodes=mean_nodes,
         by_family=tuple(family_metrics),
     )
-    return EvaluationReport(tuple(rows), summary)
+    return EvaluationReport(
+        rows=tuple(rows),
+        summary=summary,
+        max_depth=max_depth,
+        max_expanded_nodes=max_expanded_nodes,
+        max_seconds=max_seconds,
+        rule_ids=registry.rule_ids,
+        generator_versions=tuple(sorted({example.generator_version for example in examples})),
+        seeds=tuple(sorted({example.seed for example in examples})),
+    )
