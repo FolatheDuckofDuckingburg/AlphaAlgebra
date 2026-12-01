@@ -18,6 +18,14 @@ class SyntheticSymbolicEvaluationTests(unittest.TestCase):
         self.assertEqual(record["seed"], 41)
         self.assertIn("generator_version", record)
         self.assertEqual(set(example.family for example in first), set(DEFAULT_FAMILIES))
+        integer_example = next(
+            example for example in first
+            if example.family == "linear_integer_domain"
+        )
+        self.assertEqual(
+            integer_example.to_record()["assumptions"]["domains"],
+            {"x": "integer"},
+        )
 
     def test_generator_rejects_invalid_configuration(self):
         with self.assertRaises(ValueError):
@@ -69,6 +77,11 @@ class SyntheticSymbolicEvaluationTests(unittest.TestCase):
         self.assertEqual(report.summary.valid_proof_rate, 1.0)
         self.assertTrue(all(row.expected_rule_used for row in report.rows))
         self.assertEqual(len(report.summary.by_family), len(DEFAULT_FAMILIES))
+        record = report.to_record()
+        self.assertEqual(record["configuration"]["max_depth"], 3)
+        self.assertEqual(record["seeds"], [2026])
+        self.assertEqual(record["summary"]["valid_proofs"], 24)
+        self.assertEqual(len(record["rows"]), 24)
 
     def test_evaluation_rejects_empty_input(self):
         with self.assertRaises(ValueError):
