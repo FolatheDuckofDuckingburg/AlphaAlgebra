@@ -143,6 +143,18 @@ def verify_linear_equation_solution(step: TransformationStep) -> bool:
         return False
     if target.left.name != variable_name:
         return False
+    value = target.right.value
+    assumptions = step.before.assumptions
+    domain = assumptions.domain_of(variable_name)
+    if assumptions.is_integer(variable_name) and value.denominator != 1:
+        return False
+    if domain is not None and domain.value == "natural" and value < 0:
+        return False
+    if assumptions.is_nonzero(variable_name) and value == 0:
+        return False
+    if assumptions.is_positive(variable_name) and value <= 0:
+        return False
     # Exact substitution proves the proposed value is a root. A nonzero
-    # coefficient establishes that this degree-one polynomial has one root.
-    return constant + coefficient * target.right.value == 0
+    # coefficient establishes that this degree-one polynomial has one root
+    # over Q; declared integer/natural restrictions are checked above.
+    return constant + coefficient * value == 0

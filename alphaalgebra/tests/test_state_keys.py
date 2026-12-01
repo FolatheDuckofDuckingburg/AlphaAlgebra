@@ -2,6 +2,7 @@ import unittest
 
 from alphaalgebra.core.ast import Add, Multiply, Rational, Symbol
 from alphaalgebra.core.assumptions import Assumptions
+from alphaalgebra.core.domains import Domain
 from alphaalgebra.core.proof_state import ProofState
 from alphaalgebra.core.relations import Equation, LessThan
 from alphaalgebra.search import canonical_polynomial_state_key
@@ -20,6 +21,21 @@ class CanonicalPolynomialStateKeyTests(unittest.TestCase):
         positive = ProofState((Equation(x, Rational(1)),), Assumptions(positive=frozenset({"x"})))
         self.assertNotEqual(canonical_polynomial_state_key(plain), canonical_polynomial_state_key(positive))
         self.assertIsInstance(hash(canonical_polynomial_state_key(plain)), int)
+
+    def test_declared_domains_are_part_of_state_identity(self):
+        x = Symbol("x")
+        real = ProofState(
+            (Equation(x, Rational(1)),),
+            Assumptions(domains={"x": Domain.REAL}),
+        )
+        integer = ProofState(
+            (Equation(x, Rational(1)),),
+            Assumptions(domains={"x": Domain.INTEGER}),
+        )
+        self.assertNotEqual(
+            canonical_polynomial_state_key(real),
+            canonical_polynomial_state_key(integer),
+        )
 
     def test_unsupported_relations_fall_back_structurally(self):
         x = Symbol("x")
