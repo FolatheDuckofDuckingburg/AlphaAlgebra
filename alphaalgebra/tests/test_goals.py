@@ -5,7 +5,7 @@ from alphaalgebra.core.assumptions import Assumptions
 from alphaalgebra.core.domains import Domain
 from alphaalgebra.core.proof_state import ProofState
 from alphaalgebra.core.relations import Equation
-from alphaalgebra.problem import EquationSolutionGoal, PolynomialIdentityGoal, QuadraticFactorizationGoal
+from alphaalgebra.problem import EquationSolutionGoal, PolynomialIdentityGoal, QuadraticFactorizationGoal, SolvedVariableGoal
 from alphaalgebra.rules import default_rule_registry
 from alphaalgebra.search import SearchStatus, bounded_symbolic_search
 
@@ -87,6 +87,15 @@ class EquationSolutionGoalTests(unittest.TestCase):
             ),
         ))
         self.assertFalse(QuadraticFactorizationGoal("x").is_satisfied(disguised))
+
+    def test_solved_variable_goal_recognizes_isolated_exact_solution(self):
+        x = Symbol("x")
+        state = ProofState((Equation(x, Rational(3)),))
+        self.assertTrue(SolvedVariableGoal("x").is_satisfied(state))
+        self.assertFalse(SolvedVariableGoal("y").is_satisfied(state))
+        self.assertFalse(SolvedVariableGoal("x").is_satisfied(
+            ProofState((Equation(x, x),))
+        ))
 
     def test_goal_validates_fields(self):
         with self.assertRaises(ValueError):
