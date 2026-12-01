@@ -1,9 +1,11 @@
 import unittest
 
-from alphaalgebra.core.ast import Add, Multiply, Rational, Symbol
+from alphaalgebra.core.ast import Add, Multiply, Power, Rational, Symbol
+from alphaalgebra.core.assumptions import Assumptions
+from alphaalgebra.core.domains import Domain
 from alphaalgebra.core.proof_state import ProofState
 from alphaalgebra.core.relations import Equation
-from alphaalgebra.problem import EquationSolutionGoal
+from alphaalgebra.problem import EquationSolutionGoal, PolynomialIdentityGoal
 from alphaalgebra.rules import default_rule_registry
 from alphaalgebra.search import SearchStatus, bounded_symbolic_search
 
@@ -26,6 +28,33 @@ class EquationSolutionGoalTests(unittest.TestCase):
         self.assertFalse(EquationSolutionGoal("y", Rational(3)).is_satisfied(state))
         self.assertFalse(EquationSolutionGoal("x", Rational(4)).is_satisfied(state))
         self.assertFalse(EquationSolutionGoal("x", Rational(3)).is_satisfied(object()))
+
+    def test_equation_solution_goal_respects_state_assumptions(self):
+        x = Symbol("x")
+        natural_zero = ProofState(
+            (Equation(x, Rational(0)),),
+            Assumptions(domains={"x": Domain.NATURAL}),
+        )
+        positive_zero = ProofState(
+            (Equation(x, Rational(0)),),
+            Assumptions(positive=frozenset({"x"})),
+        )
+        self.assertTrue(EquationSolutionGoal("x", Rational(0)).is_satisfied(natural_zero))
+        self.assertFalse(EquationSolutionGoal("x", Rational(0)).is_satisfied(positive_zero))
+
+    def test_polynomial_identity_goal_checks_exact_identity(self):
+        x = Symbol("x")
+        lhs = Power(Add((x, Rational(1))), Rational(2))
+        rhs = Add((
+            Power(x, Rational(2)),
+            Multiply((Rational(2), x)),
+            Rational(1),
+        ))
+        identity_state = ProofState((Equation(lhs, rhs),))
+        false_state = ProofState((Equation(Power(x, Rational(2)), x),))
+        self.assertTrue(PolynomialIdentityGoal().is_satisfied(identity_state))
+        self.assertFalse(PolynomialIdentityGoal().is_satisfied(false_state))
+        self.assertFalse(PolynomialIdentityGoal().is_satisfied(object()))
 
     def test_goal_validates_fields(self):
         with self.assertRaises(ValueError):
