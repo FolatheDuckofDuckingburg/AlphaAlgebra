@@ -133,6 +133,17 @@ class LinearEquationSolvingTests(unittest.TestCase):
         with self.assertRaises(ValueError):
             apply_linear_equation_solution(state)
 
+    def test_nonzero_and_positive_assumptions_restrict_exact_solutions(self):
+        for assumptions in (
+            Assumptions(nonzero=frozenset({"x"})),
+            Assumptions(positive=frozenset({"x"})),
+        ):
+            with self.subTest(assumptions=assumptions):
+                state = ProofState((Equation(self.x, Rational(0)),), assumptions)
+                self.assertFalse(LinearEquationSolvingRule().is_applicable(state))
+                with self.assertRaises(ValueError):
+                    apply_linear_equation_solution(state)
+
     def test_independent_checker_rejects_solution_outside_declared_domain(self):
         state = ProofState(
             (Equation(Add((self.x, Rational(1))), Rational(0)),),
