@@ -5,7 +5,7 @@ from fractions import Fraction
 from alphaalgebra.core.ast import Add, Multiply, Power, Rational, Symbol
 from alphaalgebra.core.assumptions import Assumptions
 from alphaalgebra.core.domains import Domain
-from alphaalgebra.core.proof_state import ProofState, RelationSemantics
+from alphaalgebra.core.proof_state import ProofState, RelationSemantics, TransformationStep
 from alphaalgebra.core.relations import Equation
 from alphaalgebra.core.transformations import (
     RULE_SOLVE_LINEAR_EQUATION,
@@ -132,6 +132,20 @@ class LinearEquationSolvingTests(unittest.TestCase):
         )
         with self.assertRaises(ValueError):
             apply_linear_equation_solution(state)
+
+    def test_independent_checker_rejects_solution_outside_declared_domain(self):
+        state = ProofState(
+            (Equation(Add((self.x, Rational(1))), Rational(0)),),
+            Assumptions(domains={"x": Domain.NATURAL}),
+        )
+        forged = TransformationStep(
+            rule_id=RULE_SOLVE_LINEAR_EQUATION,
+            before=state,
+            after=ProofState((Equation(self.x, Rational(-1)),), state.assumptions),
+            semantics=RelationSemantics.EQUIVALENCE,
+            side_conditions=(),
+        )
+        self.assertFalse(verify_step(forged, default_rule_registry()).valid)
 
     def test_rule_is_registered_and_verifier_accepts_transition(self):
         state = self.state(Add((Multiply((Rational(7), self.x)), Rational(-14))))
