@@ -223,18 +223,18 @@ No inherited geometry file should be deleted as part of the initial architecture
 The current `alphaalgebra/core` package already provides:
 
 - Immutable expression nodes for rationals, symbols, sums, products, and powers
-- Explicit number-domain enum
+- Explicit per-symbol number-domain declarations attached to proof-state assumptions
 - Symbol assumptions
 - Typed equation and order relations
 - Exact sparse multivariate polynomial normalization
 - A narrow polynomial equation-to-zero transformation
-- A checker that recomputes that named normalization and its corresponding state transition
+- Separate exact checkers for polynomial normalization, rational quadratic factorization, and univariate linear solving
 
 Important limitations remain:
 
-- No natural-language parser; a typed exact linear-equation goal interface exists
+- No natural-language parser; a typed exact equation-solution goal interface exists
 - An initial rule registry with independently checked polynomial normalization, rational-root quadratic factorization, and univariate linear equation solving; no broad rule library
-- No general-purpose proof verifier
+- No general-purpose proof verifier; the registered rule checkers cover only the three implemented transformations and share the AST-to-polynomial conversion substrate
 - Exact factorization is limited to univariate quadratics with rational roots; linear solving is limited to univariate degree-one polynomial equations. No substitution, elimination, rational-equation, or inequality rule engine exists
 - No general algebra solver; an initial bounded symbolic search kernel now exists
 - No synthetic-data pipeline or learned model
@@ -254,17 +254,23 @@ The transition records for unimplemented rules are metadata only. The existing c
 - Add parser and renderer tests.
 
 ### M2 — Rule kernel and independent verifier
-- Introduce a rule protocol and registry.
-- [x] Implement and independently verify polynomial equation-to-zero normalization and exact rational-root quadratic factorization.\n- [ ] Expand the rule library to polynomial identities, substitution, elimination, rational equations, and inequalities with explicit side conditions.
-- Add rational-domain and inequality precondition handling before enabling those rule families.
+- [x] Introduce a rule protocol and registry.
+- [x] Implement polynomial equation-to-zero normalization, exact rational-root quadratic factorization, and exact univariate linear solving.
+- [x] Register separate exact checkers for the three supported transformations.
+- [x] Attach per-symbol domains to assumptions and enforce integer/natural, nonzero, and positive restrictions in linear solving and verification.
+- [ ] Expand the rule library to polynomial identities, substitution, elimination, rational equations, and inequalities with explicit side conditions.
 
 ### M3 — Deterministic symbolic baseline
 - [x] Implement deterministic candidate enumeration with independent verification before frontier insertion.
 - [x] Implement bounded breadth-first search with structural duplicate-state detection, depth/node budgets, explicit terminal statuses, and complete traces for solved paths.
-- [x] Add a typed exact equation-solution goal and allow bounded search to consume it.\n- [x] Add an opt-in canonical key for supported polynomial equation states, preserving assumptions.\n- [x] Add a cooperative monotonic wall-clock budget and a distinct time-limit status.\n- [ ] Extend typed goals to identities, inequalities, systems, and multi-part Olympiad objectives.
+- [x] Add a typed exact equation-solution goal and allow bounded search to consume it.
+- [x] Add an opt-in canonical key for supported polynomial equation states, preserving assumptions.
+- [x] Add a cooperative monotonic wall-clock budget and a distinct time-limit status.
+- [x] Preserve explicit per-symbol domains in canonical state identity.
+- [ ] Extend typed goals to identities, inequalities, systems, and multi-part Olympiad objectives.
 - [ ] Measure baseline solve coverage and failure modes on generated problems.
 
-The current implementation is an initial search kernel, not a capable Olympiad solver. Its default state key is structural (AST/proof-state representation), not mathematical equivalence modulo algebraic identities. The search accepts a cooperative wall-clock budget but cannot interrupt a single long-running rule/checker. Neural policy and a broad algebra rule library remain future work.
+The current implementation is an initial search kernel, not a capable Olympiad solver. Its default state key is structural; the opt-in polynomial key only canonicalizes supported equations by exact residual and preserves assumptions/domains. The search accepts a cooperative wall-clock budget but cannot interrupt a single long-running rule/checker. Neural policy and a broad algebra rule library remain future work.
 
 ### M4 — Dataset and evaluation
 - Build provenance-aware synthetic trace generation.
