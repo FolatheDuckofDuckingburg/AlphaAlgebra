@@ -3,6 +3,8 @@ from dataclasses import replace
 from fractions import Fraction
 
 from alphaalgebra.core.ast import Add, Multiply, Power, Rational, Symbol
+from alphaalgebra.core.assumptions import Assumptions
+from alphaalgebra.core.domains import Domain
 from alphaalgebra.core.proof_state import ProofState, RelationSemantics
 from alphaalgebra.core.relations import Equation
 from alphaalgebra.core.transformations import (
@@ -86,6 +88,50 @@ class LinearEquationSolvingTests(unittest.TestCase):
         )
         self.assertFalse(verify_linear_equation_solution_step(tampered))
         self.assertFalse(verify_linear_equation_solution_step(wrong_semantics))
+
+    def test_declared_integer_domain_rejects_fractional_solution(self):
+        state = ProofState(
+            (Equation(Add((Multiply((Rational(3), self.x)), Rational(2))), Rational(0)),),
+            Assumptions(domains={"x": Domain.INTEGER}),
+        )
+        rule = LinearEquationSolvingRule()
+        self.assertFalse(rule.is_applicable(state))
+        with self.assertRaises(ValueError):
+            apply_linear_equation_solution(state)
+
+    def test_declared_natural_domain_rejects_negative_solution(self):
+        state = ProofState(
+            (Equation(Add((self.x, Rational(1))), Rational(0)),),
+            Assumptions(domains={"x": Domain.NATURAL}),
+        )
+        self.assertFalse(LinearEquationSolvingRule().is_applicable(state))
+        with self.assertRaises(ValueError):
+            apply_linear_equation_solution(state)
+
+    def test_declared_integer_domain_accepts_integer_solution(self):
+        state = ProofState(
+            (Equation(Add((Multiply((Rational(2), self.x)), Rational(-6))), Rational(0)),),
+            Assumptions(domains={"x": Domain.INTEGER}),
+        )
+        step = apply_linear_equation_solution(state)
+        self.assertEqual(step.after.relations, (Equation(self.x, Rational(3)),))
+        self.assertEqual(step.after.assumptions, state.assumptions)
+
+    def test_declared_natural_domain_accepts_zero(self):
+        state = ProofState(
+            (Equation(self.x, Rational(0)),),
+            Assumptions(domains={"x": Domain.NATURAL}),
+        )
+        step = apply_linear_equation_solution(state)
+        self.assertEqual(step.after.relations, (Equation(self.x, Rational(0)),))
+
+    def test_integer_assumption_also_restricts_solution(self):
+        state = ProofState(
+            (Equation(Add((Multiply((Rational(3), self.x)), Rational(2))), Rational(0)),),
+            Assumptions(integer=frozenset({"x"})),
+        )
+        with self.assertRaises(ValueError):
+            apply_linear_equation_solution(state)
 
     def test_rule_is_registered_and_verifier_accepts_transition(self):
         state = self.state(Add((Multiply((Rational(7), self.x)), Rational(-14))))
