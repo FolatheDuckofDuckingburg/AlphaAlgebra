@@ -51,11 +51,15 @@ class RuleRegistry:
 
 
 def default_rule_registry() -> RuleRegistry:
-    """Build a fresh registry with only independently checked initial rules."""
-    from alphaalgebra.core.transformations import (
-        verify_polynomial_equation_step,
-        verify_rational_quadratic_factorization_step,
-        verify_linear_equation_solution_step,
+    """Build a fresh registry with only independently checked initial rules.
+
+    Imports are local to avoid a package-initialization cycle: the verification
+    package also exposes the dispatcher, which uses RuleRegistry for dispatch.
+    """
+    from alphaalgebra.verification.rule_checkers import (
+        verify_linear_equation_solution,
+        verify_polynomial_equation_to_zero,
+        verify_rational_quadratic_factorization,
     )
     from .polynomial import (
         PolynomialEquationToZeroRule,
@@ -64,13 +68,16 @@ def default_rule_registry() -> RuleRegistry:
     )
 
     registry = RuleRegistry()
-    registry.register(PolynomialEquationToZeroRule(), verify_polynomial_equation_step)
+    registry.register(
+        PolynomialEquationToZeroRule(),
+        verify_polynomial_equation_to_zero,
+    )
     registry.register(
         RationalQuadraticFactorizationRule(),
-        verify_rational_quadratic_factorization_step,
+        verify_rational_quadratic_factorization,
     )
     registry.register(
         LinearEquationSolvingRule(),
-        verify_linear_equation_solution_step,
+        verify_linear_equation_solution,
     )
     return registry
