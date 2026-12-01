@@ -2,106 +2,126 @@
 
 **An experimental symbolic reasoning system for algebraic problems.**
 
-AlphaAlgebra explores how explicit mathematical representations, symbolic transformations, and independently checkable proof steps can support algebra problem solving. The initial target is olympiad-style algebra, developed incrementally from a small, testable formal core.
+AlphaAlgebra explores whether explicit mathematical representations, symbolic transformations, and independently checkable proof steps can support algebra problem solving. Its research target is Olympiad-style algebra, approached incrementally.
 
-> **Project status:** experimental symbolic prototype. The repository preserves the inherited AlphaGeometry codebase and its provenance while developing a separate AlphaAlgebra package. The package includes typed expression/relation models, exact sparse polynomial normalization, per-symbol number domains and assumptions, exact univariate linear solving, exact rational-root quadratic factorization, and polynomial equation normalization. Each of the three registered rules has a separate exact checker. Verified candidate generation and bounded deterministic breadth-first search support a typed equation-solution goal, conservative optional polynomial state keys, and depth/node/cooperative-time budgets. This remains a narrow prototype: it has no natural-language parser, broad Olympiad rule library, synthetic-data pipeline, trained model, or reported solve benchmark.
+> **Project status: v0.1.0 symbolic prototype.** The package includes a typed exact-polynomial core, per-symbol domains and assumptions, a parser and renderer for single polynomial relations, three registered transformations with separate exact checkers, typed solution/identity/factorization goals, verified bounded breadth-first search, and a command-line interface. A deterministic synthetic generator covers six narrow problem families; the evaluation engine rechecks returned proofs, records search metrics and provenance, and supports family-level data splits. The current CI suite contains 133 tests. This is a completed first prototype milestone for the documented fragment, not a general Olympiad algebra solver. It does not support natural-language statements, systems, symbolic denominators, general rational equations, or inequalities. No learned policy or official Olympiad benchmark is included.
 
-## Relationship to AlphaGeometry
+## Quickstart
 
-This repository preserves code and project history derived from [Google DeepMind's AlphaGeometry](https://github.com/google-deepmind/alphageometry), released with [“Solving Olympiad Geometry without Human Demonstrations”](https://www.nature.com/articles/s41586-023-06747-5).
+Requirements: Python 3.10 or newer. The package uses only the Python standard library.
 
-AlphaAlgebra is an independent experimental extension developed in the AlphaGeometry research lineage. It investigates whether a similarly inspectable symbolic-search approach can be developed for algebra. The inherited geometry implementation is not an algebra engine, and its geometry-specific rules, datasets, checkpoints, and reported results must not be interpreted as evidence of algebra capability.
+Install from the repository root:
 
-This repository is not an official Google or Google DeepMind product, and no affiliation, review, endorsement, or acceptance by Google DeepMind is implied. The long-term aspiration is to produce a technically sound contribution that could be proposed for upstream consideration.
-
-## Research direction
-
-The initial research question is:
-
-> Can learned guidance improve the efficiency of symbolic algebra proof search while preserving independently verified correctness?
-
-The architecture is hybrid from the outset: symbolic candidate generation and independent verification define the trusted core, while a neural policy is introduced only after a deterministic symbolic baseline exists and an efficiency bottleneck has been measured. This keeps the architecture neural-ready without making an untrained or unverified model part of the correctness boundary.
-
-### Design principles
-
-- **Correctness before cleverness:** a proposed transformation is not accepted merely because a model suggested it.
-- **Explicit conditions:** transformations must record preconditions and side conditions, including denominator and sign constraints.
-- **Inspectable derivations:** proof steps should be represented as structured data, not opaque natural-language claims.
-- **Independent verification:** proof checking must be separated from candidate generation and search.
-- **Reproducibility:** datasets, evaluation splits, software versions, seeds, and failure cases must be documented.
-- **Scope discipline:** geometry-specific code is preserved unless a concrete, reviewed reuse case is established.
-
-## Current scope
-
-The formal core supports exact rational constants, symbolic variables, arithmetic expression trees, explicit mathematical domains and assumptions, equations and order relations, and immutable proof-state/transition records. An initial exact sparse polynomial representation can expand and collect expressions built from these nodes using non-negative integer powers.
-
-The proof-state records distinguish equivalence from forward and reverse implication at the metadata level. Registered checkers independently verify the three implemented rules; generic transition records and unregistered rules do not establish their own mathematical validity, and side-condition strings are not interpreted by a general proof verifier.
-
-Out of scope for the initial foundation are a general-purpose computer algebra system, unrestricted theorem proving, and unchecked neural generation of proofs.
-
-## Repository layout
-
-```text
-alphaalgebra/
-  __init__.py
-  core/
-    __init__.py
-    assumptions.py
-    ast.py
-    domains.py
-    polynomial.py
-    proof_state.py
-    relations.py
-    transformations.py
-  rules/
-    base.py
-    polynomial.py
-    registry.py
-  verification/
-    verifier.py
-  search/
-    candidates.py
-    symbolic.py
-  tests/
-    test_assumptions.py
-    test_ast.py
-    test_relations.py
-    test_polynomial.py
-    test_proof_state.py
-    test_transformations.py
-docs/
-  ALPHAALGEBRA_SPEC.md
-  ARCHITECTURE_OVERHAUL.md
-  UPSTREAM_ALPHA_GEOMETRY_README.md
-.github/
-  workflows/
-    alphaalgebra-tests.yml
+```bash
+python -m pip install -e .
 ```
 
-The original geometry implementation remains in the repository root for provenance and reference. The AlphaAlgebra package is kept separate from those geometry modules.
+Run supported operations:
 
-## Development
+```bash
+alphaalgebra parse "2x + 1 = 7"
+alphaalgebra solve "2x + 1 = 7"
+alphaalgebra solve "2x + 1 = 7" --domain integer
+alphaalgebra factor "x^2 - 5x + 6 = 0"
+alphaalgebra benchmark --count 60 --seed 2026
+```
 
-The initial core uses only the Python standard library. Requirements: Python 3.10 or newer.
+The benchmark command emits JSON containing its configuration, generator provenance, per-example outcomes, and aggregate metrics. See [Synthetic baseline](docs/SYNTHETIC_BASELINE.md) before interpreting those metrics.
 
-Run the foundation tests from the repository root:
+Run the test suite:
 
 ```bash
 python -m unittest discover -s alphaalgebra/tests -v
 ```
 
-The tests exercise data-model invariants, exact polynomial normalization, independently checked polynomial-equation normalization and rational-root quadratic factorization, exact linear equation solving, verified candidate generation, typed goals, canonical state keys, and bounded-search control flow. Passing them does not establish general theorem-proving capability.
+## Current mathematical scope
+
+The parser accepts one equation or order relation over exact polynomial expressions. Supported syntax includes rational and decimal constants, identifiers, addition, subtraction, multiplication, division by a nonzero rational constant, parentheses, implicit multiplication, and non-negative integer powers.
+
+The three registered transformation rules are:
+
+1. Polynomial equation-to-zero normalization.
+2. Exact factorization of supported univariate quadratics with rational roots.
+3. Exact solving of supported univariate linear equations, subject to declared domains and assumptions.
+
+The goal layer includes exact equation solutions, polynomial identities, and rational-root quadratic factorization. The search engine accepts only candidate transitions that pass their registered checker.
+
+The parser does not accept symbolic denominators, negative/fractional powers, chained relations, systems, or natural-language problem statements. The rule library does not yet implement substitution, elimination, general rational equations, or inequalities. A high solve rate on the included synthetic families is not evidence of broad algebra ability.
+
+## Research direction
+
+The central research question is:
+
+> Can learned guidance improve the efficiency of symbolic algebra proof search while preserving independently verified correctness?
+
+The architecture separates symbolic candidate generation, independent verification, and bounded search. A neural policy is a later experiment: it may rank legal candidates but must never determine mathematical validity or override a failed checker.
+
+### Design principles
+
+- **Correctness before cleverness:** a proposed transformation is not accepted merely because a model suggested it.
+- **Explicit conditions:** transformations must record preconditions and side conditions, including domain and sign constraints.
+- **Inspectable derivations:** proof steps are structured data, not opaque natural-language claims.
+- **Independent verification:** proof checking is separate from candidate generation and search.
+- **Reproducibility:** datasets, evaluation splits, software versions, seeds, and failure cases are documented.
+- **Scope discipline:** geometry-specific code is preserved unless a concrete, reviewed reuse case is established.
+
+## Repository layout
+
+```text
+alphaalgebra/
+  __main__.py
+  core/
+    ast.py
+    assumptions.py
+    domains.py
+    polynomial.py
+    proof_state.py
+    relations.py
+    transformations.py
+  problem/
+    goals.py
+    parser.py
+    renderer.py
+  rules/
+    base.py
+    polynomial.py
+    registry.py
+  verification/
+    rule_checkers.py
+    verifier.py
+  search/
+    candidates.py
+    symbolic.py
+    state_keys.py
+  data/
+    synthetic.py
+  evaluation/
+    symbolic.py
+  tests/
+docs/
+  ALPHAALGEBRA_SPEC.md
+  ARCHITECTURE_OVERHAUL.md
+  SYNTHETIC_BASELINE.md
+```
+
+The inherited geometry implementation remains in the repository root for provenance and reference. The AlphaAlgebra package is kept separate from those geometry modules.
 
 ## Roadmap
 
-1. **Formal core:** typed expressions, domains, assumptions, and relations.
-2. **Transformation kernel:** explicit rewrite rules with preconditions and side conditions.
-3. **Proof representation and verifier:** independently check each transformation and preserve constraints.
-4. **Symbolic baseline:** bounded, deterministic search with measurable resource limits. The current baseline uses breadth-first traversal, structural state keys, duplicate suppression, verified transitions only, and explicit depth/node budgets and an optional cooperative wall-clock budget.
-5. **Dataset and evaluation:** trace provenance, prevent template leakage, and report failures as well as successes.
-6. **Learned guidance experiment:** compare against the symbolic baseline without making the learned model the correctness authority.
+1. **v0.1.0 symbolic prototype — complete for the documented fragment:** exact polynomial AST, domain-aware assumptions, parser/renderer, three independently checked rules, typed goals, bounded search, CLI, synthetic generation, and family-aware evaluation.
+2. **Broaden symbolic mathematics:** add substitution, elimination, systems, rational equations, and inequalities with explicit preconditions and independent checkers.
+3. **External evaluation:** curate held-out Olympiad algebra problems with source/licensing review, then report solve coverage and failure categories.
+4. **Learned guidance experiment:** only after a meaningful symbolic baseline and measured search bottleneck exist; compare under matched budgets without making the model a correctness authority.
 
-See the [technical specification](docs/ALPHAALGEBRA_SPEC.md) for the research question, scope, and evaluation plan, and the [architecture overhaul](docs/ARCHITECTURE_OVERHAUL.md) for the hybrid design, inherited-code audit, package boundaries, and milestones.
+See the [technical specification](docs/ALPHAALGEBRA_SPEC.md), [architecture overhaul](docs/ARCHITECTURE_OVERHAUL.md), and [synthetic baseline protocol](docs/SYNTHETIC_BASELINE.md).
+
+## Relationship to AlphaGeometry
+
+This repository preserves code and project history derived from [Google DeepMind's AlphaGeometry](https://github.com/google-deepmind/alphageometry), released with [“Solving Olympiad Geometry without Human Demonstrations”](https://www.nature.com/articles/s41586-023-06747-5).
+
+AlphaAlgebra is an independent experimental extension developed in the AlphaGeometry research lineage. The inherited geometry implementation is not an algebra engine, and its geometry-specific rules, datasets, checkpoints, and reported results must not be interpreted as evidence of algebra capability.
+
+This repository is not an official Google or Google DeepMind product, and no affiliation, review, endorsement, or acceptance by Google DeepMind is implied.
 
 ## Provenance and licensing
 

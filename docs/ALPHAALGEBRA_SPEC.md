@@ -1,9 +1,9 @@
 # AlphaAlgebra: Technical Specification
 
-**Status:** Experimental symbolic prototype — exact polynomial rules and bounded search  
+**Status:** v0.1.0 symbolic prototype — complete for the documented polynomial fragment  
 **Project:** AlphaAlgebra  
 **Repository origin:** `google-deepmind/alphageometry`  
-**Implementation status:** The separate `alphaalgebra` package contains a typed expression/relation core, explicit per-symbol domains and assumptions, exact sparse polynomial normalization, exact rational-root quadratic factorization, and exact univariate linear-equation solving. The three registered rules use separate exact checkers in the verification package. The package also contains verified candidate generation, deterministic bounded breadth-first search, a typed exact equation-solution goal, an opt-in conservative polynomial state key, and a cooperative wall-clock budget. There is no natural-language parser, broad Olympiad rule library, synthetic-data pipeline, trained model, or reported solving benchmark. This is not a general Olympiad algebra solver.
+**Implementation status:** The separate `alphaalgebra` package contains a typed exact-polynomial core, per-symbol domains and assumptions, a parser and renderer for single polynomial relations, three registered transformations with separate exact checkers, typed solution/identity/factorization goals, verified bounded breadth-first search, a CLI, and a deterministic synthetic generator/evaluation pipeline with family-level splits. The CI suite contains 133 tests. The prototype does not include natural-language parsing, systems, symbolic denominators, general rational equations, inequalities, a trained policy, or an official Olympiad benchmark. It is not a general Olympiad algebra solver.
 
 ## 1. Purpose
 
@@ -72,7 +72,7 @@ A normalized problem record should contain:
 - Normalization version
 - Parsing status and any unresolved ambiguity
 
-The original statement must be preserved separately from its normalized representation.
+The original statement must be preserved separately from its normalized representation. The current parser implements only one equation or order relation over the supported polynomial fragment; it is not a natural-language parser or a parser for systems.
 
 ### 5.2 Algebra representation
 
@@ -207,7 +207,7 @@ Report denominators, timeout policy, hardware, software versions, random seeds, 
 - Define explicit number-domain labels and symbol assumptions.
 - Define typed equality and order relations.
 - Add unit tests for construction invariants and invalid inputs.
-- Parser/renderer round-trip tests remain a follow-up task; no parser is included in this foundation.
+- [x] Implement a small exact parser and renderer for single polynomial relations, including rational constants, decimal constants, implicit multiplication, and non-negative integer powers.
 
 **Acceptance for this initial slice:** supported nodes enforce their basic type and construction invariants, and exact rational constants do not pass through floating-point representations.
 
@@ -237,22 +237,25 @@ Report denominators, timeout policy, hardware, software versions, random seeds, 
 
 The current search is incomplete beyond its rule library and resource budgets. The default state key is structural; the optional polynomial key only merges supported equations with identical exact normalized residuals and identical assumptions/domains. The wall-clock budget cannot interrupt one rule or checker call.
 
-### M4 — Dataset and evaluation
+### M4 — Synthetic data and symbolic baseline evaluation
 
-- [ ] Define versioned problem/trace records with source, license, generator, rule, and verifier provenance.
-- [ ] Generate synthetic examples only from registered rules and retain complete verified traces.
-- [ ] Add problem-family/template-level train, validation, and test splits with leakage checks.
-- [ ] Establish a held-out evaluation protocol and report denominators, failures, timeouts, and resource conditions.
+- [x] Define versioned synthetic problem records with generator family, seed, source kind, assumptions/domains, typed goal, and expected rule provenance.
+- [x] Generate six deterministic linear and rational-root quadratic problem families.
+- [x] Require each generated example to expose its expected independently checked first-step candidate.
+- [x] Add family-level train/validation/test splitting with disjoint-family enforcement.
+- [x] Evaluate bounded symbolic search and independently recheck every returned proof step.
+- [x] Record solve status, proof validity, nodes, discovered states, runtime, rule versions, generator versions, seeds, and search budgets.
+- [x] Expose the baseline through a JSON-emitting CLI command.
 
-**Acceptance:** every generated transition passes the independent checker; every record has provenance; evaluation is reproducible and reports failures as well as successes.
+**Acceptance boundary:** the synthetic pipeline is implemented and covered by tests. It is intentionally matched to the current narrow rule set; its solve rate is not an Olympiad benchmark or evidence of generalization.
 
-### M5 — Dataset pipeline
+### M5 — External evaluation and broader mathematical coverage
 
-- Define versioned records and provenance fields.
-- Generate synthetic examples with verified traces.
-- Add family-aware splits and leakage checks.
+- [ ] Expand rule families to substitution, elimination, systems, rational equations, and inequalities with explicit preconditions and side conditions.
+- [ ] Curate held-out Olympiad algebra problems with source and redistribution review.
+- [ ] Define external topic/difficulty splits and report solve coverage, proof validity, resource use, and failure categories.
 
-**Acceptance:** every generated proof transition is verified and every record has provenance metadata.
+**Acceptance:** results are reproducible, denominators and timeouts are reported, and no training/evaluation leakage is introduced.
 
 ### M6 — Neural guidance experiment
 
@@ -294,10 +297,10 @@ Open decisions for implementation include the Python version and packaging layou
 
 ## 11. Current status
 
-The formal core now includes immutable rational, symbol, sum, product, and power nodes; typed equations and order relations; exact sparse multivariate polynomial conversion; and proof states carrying assumptions and optional per-symbol number-domain declarations. Natural numbers are defined as non-negative integers. The initial symbolic rule set consists of polynomial equation-to-zero normalization, rational-root factorization of supported univariate quadratics, and exact univariate linear-equation solving. The linear solver refuses roots that violate declared integer/natural domains or nonzero/positive assumptions.
+The v0.1.0 prototype contains immutable rational, symbol, sum, product, and power nodes; typed equations and order relations; exact sparse multivariate polynomial conversion; and proof states carrying assumptions and per-symbol number-domain declarations. Natural numbers are defined as non-negative integers. A small parser and renderer handle one polynomial relation at a time.
 
-Each registered rule has a separate checker. The polynomial checker compares exact source and target residuals; the factorization checker expands the proposed product; and the linear checker independently establishes the degree-one variable, checks the proposed rational root by substitution, and enforces the relevant domain restrictions. These checkers still share the AST-to-polynomial conversion substrate, which remains part of the trusted core.
+The three registered transformations are polynomial equation-to-zero normalization, exact rational-root factorization of supported univariate quadratics, and exact univariate linear-equation solving. Each has a separate checker. The polynomial checker compares exact source and target residuals; the factorization checker expands the proposed product; and the linear checker independently establishes the degree-one variable, checks the proposed rational root by substitution, and enforces declared domains and nonzero/positive assumptions. The checkers are independent of transformation producers but share the AST-to-polynomial conversion substrate.
 
-Verified candidate generation and deterministic bounded breadth-first search are implemented, with replayable solution paths, typed exact equation-solution goals, conservative optional polynomial state keys, and depth/node/cooperative-time budgets. The current system has a passing 108-test CI suite. This is software validation, not evidence of Olympiad-level solve coverage or performance.
+Verified candidate generation and deterministic bounded breadth-first search support typed equation-solution, polynomial-identity, and quadratic-factorization goals. The package also includes conservative optional polynomial state keys, depth/node/cooperative-time budgets, a CLI, six deterministic synthetic problem families, family-level data splits, and an evaluation engine that rechecks returned proofs and records reproducibility metadata. The CI suite contains 133 tests. This is software validation and a synthetic regression baseline, not evidence of Olympiad-level solve coverage.
 
-No natural-language parser, broad rule library, general proof verifier, synthetic dataset pipeline, learned policy, or reported benchmark exists yet. The inherited geometry implementation remains intact as provenance/reference material.
+The prototype does not include natural-language parsing, systems, symbolic denominators, general rational equations, inequalities, a broad rule library, a trained model, or an official Olympiad benchmark. The inherited geometry implementation remains intact as provenance/reference material.
