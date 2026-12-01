@@ -41,18 +41,9 @@ class EquationSolutionGoal:
         ):
             return False
 
-        assumptions = state.assumptions
-        value = self.value.value
-        domain = assumptions.domain_of(self.variable)
-        if assumptions.is_integer(self.variable) and value.denominator != 1:
-            return False
-        if domain is not None and domain.value == "natural" and value < 0:
-            return False
-        if assumptions.is_nonzero(self.variable) and value == 0:
-            return False
-        if assumptions.is_positive(self.variable) and value <= 0:
-            return False
-        return True
+        return _rational_satisfies_assumptions(
+            state, self.variable, self.value.value
+        )
 
 
 @dataclass(frozen=True, slots=True)
@@ -141,3 +132,29 @@ class QuadraticFactorizationGoal:
             elif factor_degree != 0:
                 return False
         return linear_factor_count == 2
+
+
+@dataclass(frozen=True, slots=True)
+class SolvedVariableGoal:
+    """Goal asserting that a variable has been isolated at an exact value."""
+
+    variable: str
+
+    def __post_init__(self) -> None:
+        if not isinstance(self.variable, str) or not self.variable.strip():
+            raise ValueError("variable must be a non-empty string")
+
+    def is_satisfied(self, state: ProofState) -> bool:
+        if not isinstance(state, ProofState) or len(state.relations) != 1:
+            return False
+        relation = state.relations[0]
+        if not (
+            isinstance(relation, Equation)
+            and isinstance(relation.left, Symbol)
+            and relation.left.name == self.variable
+            and isinstance(relation.right, Rational)
+        ):
+            return False
+        return _rational_satisfies_assumptions(
+            state, self.variable, relation.right.value
+        )
