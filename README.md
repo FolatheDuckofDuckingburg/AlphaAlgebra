@@ -4,7 +4,7 @@
 
 AlphaAlgebra explores whether explicit mathematical representations, symbolic transformations, and independently checkable proof steps can support algebra problem solving. Its research target is Olympiad-style algebra, approached incrementally.
 
-> **Project status: v0.1.0 symbolic prototype.** The package includes a typed exact-polynomial core, per-symbol domains and assumptions, a parser and renderer for single polynomial relations, three registered transformations with separate exact checkers, typed solution/identity/factorization goals, verified bounded breadth-first search, and a command-line interface. A deterministic synthetic generator covers six narrow problem families; the evaluation engine rechecks returned proofs, records search metrics and provenance, and supports family-level data splits. The current CI suite contains 133 tests. This is a completed first prototype milestone for the documented fragment, not a general Olympiad algebra solver. It does not support natural-language statements, systems, symbolic denominators, general rational equations, or inequalities. No learned policy or official Olympiad benchmark is included.
+> **Project status: v0.1.0 symbolic prototype, with the first post-prototype systems rule under development.** The package includes a typed exact-polynomial core, per-symbol domains and assumptions, a parser and renderer for single polynomial relations, three registered single-equation transformations with separate exact checkers, typed solution/identity/factorization goals, verified bounded breadth-first search, and a command-line interface. A deterministic synthetic generator covers six narrow problem families; the evaluation engine rechecks returned proofs, records search metrics and provenance, and supports family-level data splits. The baseline CI suite contains 133 tests. A new branch adds a separately checked elementary elimination rule for a pair of linear equations; it is not yet merged or CI-validated. This remains a narrow symbolic prototype, not a general Olympiad algebra solver. The CLI parser still does not parse systems, natural-language statements, symbolic denominators, general rational equations, or inequalities. No learned policy or official Olympiad benchmark is included.
 
 ## Quickstart
 
@@ -38,15 +38,17 @@ python -m unittest discover -s alphaalgebra/tests -v
 
 The parser accepts one equation or order relation over exact polynomial expressions. Supported syntax includes rational and decimal constants, identifiers, addition, subtraction, multiplication, division by a nonzero rational constant, parentheses, implicit multiplication, and non-negative integer powers.
 
-The three registered transformation rules are:
+The three currently merged single-equation transformation rules are:
 
 1. Polynomial equation-to-zero normalization.
 2. Exact factorization of supported univariate quadratics with rational roots.
 3. Exact solving of supported univariate linear equations, subject to declared domains and assumptions.
 
+The active development branch adds a fourth rule, `eliminate_linear_variable`, for a pair of linear polynomial equations. It replaces the first equation by an exact rational linear combination that removes a shared variable, retains the second equation, and is accepted only by an independent checker. Because the coefficient used for the row operation is required to be nonzero, the operation is invertible and preserves the solution set. This rule is available through the typed rule API on its development branch; the parser, CLI and synthetic benchmark do not yet expose system problems.
+
 The goal layer includes exact equation solutions, polynomial identities, and rational-root quadratic factorization. The search engine accepts only candidate transitions that pass their registered checker.
 
-The parser does not accept symbolic denominators, negative/fractional powers, chained relations, systems, or natural-language problem statements. The rule library does not yet implement substitution, elimination, general rational equations, or inequalities. A high solve rate on the included synthetic families is not evidence of broad algebra ability.
+The parser does not accept symbolic denominators, negative/fractional powers, chained relations, systems, or natural-language problem statements. The broader rule library does not yet implement substitution, general elimination, general rational equations, or inequalities. A high solve rate on the included synthetic families is not evidence of broad algebra ability.
 
 ## Research direction
 
@@ -85,6 +87,7 @@ alphaalgebra/
   rules/
     base.py
     polynomial.py
+    systems.py
     registry.py
   verification/
     rule_checkers.py
@@ -108,8 +111,8 @@ The inherited geometry implementation remains in the repository root for provena
 
 ## Roadmap
 
-1. **v0.1.0 symbolic prototype — complete for the documented fragment:** exact polynomial AST, domain-aware assumptions, parser/renderer, three independently checked rules, typed goals, bounded search, CLI, synthetic generation, and family-aware evaluation.
-2. **Broaden symbolic mathematics:** add substitution, elimination, systems, rational equations, and inequalities with explicit preconditions and independent checkers.
+1. **v0.1.0 symbolic prototype — complete for the documented fragment:** exact polynomial AST, domain-aware assumptions, parser/renderer, three independently checked single-equation rules, typed goals, bounded search, CLI, synthetic generation, and family-aware evaluation.
+2. **Broaden symbolic mathematics:** system-aware problem representation and parsing; verified substitution and elimination; rational equations with denominator constraints; inequalities with sign-sensitive transformations.
 3. **External evaluation:** curate held-out Olympiad algebra problems with source/licensing review, then report solve coverage and failure categories.
 4. **Learned guidance experiment:** only after a meaningful symbolic baseline and measured search bottleneck exist; compare under matched budgets without making the model a correctness authority.
 
