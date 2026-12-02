@@ -158,3 +158,63 @@ def verify_linear_equation_solution(step: TransformationStep) -> bool:
     # coefficient establishes that this degree-one polynomial has one root
     # over Q; declared integer/natural restrictions are checked above.
     return constant + coefficient * value == 0
+
+
+ELIMINATE_LINEAR_VARIABLE = "eliminate_linear_variable"
+
+
+def _linear_system_coefficients(polynomial: Polynomial) -> dict[str, Fraction] | None:
+    """Extract coefficients only when every nonconstant monomial is linear."""
+    coefficients: dict[str, Fraction] = {}
+    for monomial, value in polynomial.terms:
+        if not monomial:
+            continue
+        if len(monomial) != 1 or monomial[0][1] != 1:
+            return None
+        name = monomial[0][0]
+        coefficients[name] = coefficients.get(name, Fraction(0)) + value
+    return coefficients
+
+
+def verify_linear_variable_elimination(step: TransformationStep) -> bool:
+    """Verify an invertible elementary row operation on a two-equation system."""
+    if not isinstance(step, TransformationStep):
+        return False
+    if (
+        step.rule_id != ELIMINATE_LINEAR_VARIABLE
+        or step.semantics is not RelationSemantics.EQUIVALENCE
+        or step.side_conditions != ()
+        or not isinstance(step.before, ProofState)
+        or not isinstance(step.after, ProofState)
+        or step.before.assumptions != step.after.assumptions
+        or len(step.before.relations) != 2
+        or len(step.after.relations) != 2
+        or not all(isinstance(item, Equation) for item in step.before.relations)
+        or not all(isinstance(item, Equation) for item in step.after.relations)
+        or step.after.relations[1] != step.before.relations[1]
+    ):
+        return False
+
+    first, second = step.before.relations
+    proposed = step.after.relations[0]
+    if proposed.right != Rational(0):
+        return False
+    try:
+        p1 = _difference(polynomial_from_expr(first.left), polynomial_from_expr(first.right))
+        p2 = _difference(polynomial_from_expr(second.left), polynomial_from_expr(second.right))
+        c1 = _linear_system_coefficients(p1)
+        c2 = _linear_system_coefficients(p2)
+        if c1 is None or c2 is None:
+            return False
+        shared = sorted(name for name in c1.keys() & c2.keys() if c1[name] and c2[name])
+        if not shared:
+            return False
+        variable = shared[0]
+        expected = (
+            p1 * Polynomial.constant(c2[variable])
+            + p2 * Polynomial.constant(-c1[variable])
+        )
+        actual = polynomial_from_expr(proposed.left)
+    except (TypeError, ValueError, AttributeError, ZeroDivisionError):
+        return False
+    return actual == expected
