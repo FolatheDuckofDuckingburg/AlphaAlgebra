@@ -219,7 +219,8 @@ Report denominators, timeout policy, hardware, software versions, random seeds, 
 - [x] Record rule identifiers, versions, equivalence semantics, and side-condition metadata.
 - [x] Add separate registered checkers that compare exact polynomial residuals, expand proposed factors, or independently verify the unique linear root.
 - [x] Preserve assumptions and enforce declared integer/natural domains plus nonzero/positive restrictions in the linear solver and its checker.
-- [ ] Expand the rule library to identities, substitution, general elimination, rational equations, and inequalities with explicit side conditions.\n- [x] Add one verified elementary elimination step for exactly two linear polynomial equations over Q (merged; typed rule API only, not yet exposed through parsing or CLI).
+- [ ] Expand the rule library to identities, substitution, general elimination, rational equations, and inequalities with explicit side conditions.
+- [x] Add one verified elementary elimination step for exactly two linear polynomial equations over Q (merged; typed rule API only, not yet exposed through parsing or CLI).
 
 **Acceptance boundary:** the implemented rules have focused positive, negative, unsupported-input, and tampering tests. The checkers are independent of the transformation producers, but share the exact AST-to-polynomial conversion substrate. This is a narrow trusted kernel, not a general proof verifier.
  
