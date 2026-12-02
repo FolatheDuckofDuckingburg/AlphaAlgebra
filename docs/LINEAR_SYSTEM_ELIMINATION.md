@@ -11,7 +11,7 @@ E1: p1(x, ...) = 0
 E2: p2(x, ...) = 0
 ```
 
-and let `a` and `b` be the rational coefficients of the selected variable in `p1` and `p2), respectively. The rule replaces the first equation with
+and let `a` and `b` be the rational coefficients of the selected variable in `p1` and `p2`, respectively. The rule replaces the first equation with
 
 ```text
 b * p1 - a * p2 = 0
