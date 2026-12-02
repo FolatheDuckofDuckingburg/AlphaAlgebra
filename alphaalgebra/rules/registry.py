@@ -51,13 +51,10 @@ class RuleRegistry:
 
 
 def default_rule_registry() -> RuleRegistry:
-    """Build a fresh registry with only independently checked initial rules.
-
-    Imports are local to avoid a package-initialization cycle: the verification
-    package also exposes the dispatcher, which uses RuleRegistry for dispatch.
-    """
+    """Build a fresh registry with only independently checked rules."""
     from alphaalgebra.verification.rule_checkers import (
         verify_linear_equation_solution,
+        verify_linear_variable_elimination,
         verify_polynomial_equation_to_zero,
         verify_rational_quadratic_factorization,
     )
@@ -66,18 +63,11 @@ def default_rule_registry() -> RuleRegistry:
         RationalQuadraticFactorizationRule,
         LinearEquationSolvingRule,
     )
+    from .systems import LinearVariableEliminationRule
 
     registry = RuleRegistry()
-    registry.register(
-        PolynomialEquationToZeroRule(),
-        verify_polynomial_equation_to_zero,
-    )
-    registry.register(
-        RationalQuadraticFactorizationRule(),
-        verify_rational_quadratic_factorization,
-    )
-    registry.register(
-        LinearEquationSolvingRule(),
-        verify_linear_equation_solution,
-    )
+    registry.register(PolynomialEquationToZeroRule(), verify_polynomial_equation_to_zero)
+    registry.register(RationalQuadraticFactorizationRule(), verify_rational_quadratic_factorization)
+    registry.register(LinearEquationSolvingRule(), verify_linear_equation_solution)
+    registry.register(LinearVariableEliminationRule(), verify_linear_variable_elimination)
     return registry
