@@ -2,7 +2,7 @@ import unittest
 from dataclasses import replace
 
 from alphaalgebra.core.ast import Add, Multiply, Rational, Symbol
-from alphaalgebra.core.polynomial import polynomial_from_expr
+from alphaalgebra.core.polynomial import Polynomial, polynomial_from_expr
 from alphaalgebra.core.proof_state import ProofState
 from alphaalgebra.core.relations import Equation
 from alphaalgebra.rules import default_rule_registry
@@ -24,7 +24,7 @@ class LinearSystemEliminationTests(unittest.TestCase):
         step = rule.apply(self.state)
         self.assertTrue(verify_step(step, self.registry).valid)
         self.assertEqual(step.after.relations[1], self.state.relations[1])
-        residual = polynomial_from_expr(step.after.relations[0].left) - polynomial_from_expr(step.after.relations[0].right)
+        residual = polynomial_from_expr(step.after.relations[0].left) + polynomial_from_expr(step.after.relations[0].right) * Polynomial.constant(-1)
         expected = polynomial_from_expr(Add((Multiply((Rational(2), self.y)), Rational(-4))))
         self.assertEqual(residual, expected)
 
