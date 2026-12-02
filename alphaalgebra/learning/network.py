@@ -123,7 +123,7 @@ class MLP:
 
         deltas: list[list[float] | None] = [None] * len(self._weights)
         deltas[-1] = [
-            (target - output) * output * (1.0 - output)
+            (2.0 * (target - output) / len(outputs)) * output * (1.0 - output)
             for target, output in zip(target_values, outputs)
         ]
 
