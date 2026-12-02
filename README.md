@@ -100,6 +100,8 @@ alphaalgebra/
     synthetic.py
   evaluation/
     symbolic.py
+  learning/
+    network.py
   tests/
 docs/
   ALPHAALGEBRA_SPEC.md
@@ -111,7 +113,8 @@ The inherited geometry implementation remains in the repository root for provena
 
 ## Roadmap
 
-1. **v0.1.0 symbolic prototype — complete for the documented fragment:** exact polynomial AST, domain-aware assumptions, parser/renderer, three independently checked single-equation rules, typed goals, bounded search, CLI, synthetic generation, and family-aware evaluation.\n2. **Verified linear-system step — merged:** one exact, invertible elimination operation for a pair of linear equations, with a separate checker; system parsing and full solving remain future work.
+1. **v0.1.0 symbolic prototype — complete for the documented fragment:** exact polynomial AST, domain-aware assumptions, parser/renderer, three independently checked single-equation rules, typed goals, bounded search, CLI, synthetic generation, and family-aware evaluation.
+2. **Verified linear-system step — merged:** one exact, invertible elimination operation for a pair of linear equations, with a separate checker; system parsing and full solving remain future work.
 3. **Broaden symbolic mathematics:** system-aware problem representation and parsing; verified substitution and elimination; rational equations with denominator constraints; inequalities with sign-sensitive transformations.
 4. **External evaluation:** curate held-out Olympiad algebra problems with source/licensing review, then report solve coverage and failure categories.
 5. **Neural guidance experiment:** the dependency-free MLP core is implemented as an isolated experiment. Before connecting it to proof search, define a leakage-resistant candidate-ranking dataset and compare against symbolic-only search under matched budgets. The verifier remains the correctness authority.
