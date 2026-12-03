@@ -4,7 +4,7 @@
 
 AlphaAlgebra explores whether explicit mathematical representations, symbolic transformations, and independently checkable proof steps can support algebra problem solving. Its research target is Olympiad-style algebra, approached incrementally.
 
-> **Project status: v0.1.0 symbolic prototype, with the first post-prototype systems rule under development.** The package includes a typed exact-polynomial core, per-symbol domains and assumptions, a parser and renderer for single polynomial relations, three registered single-equation transformations with separate exact checkers, typed solution/identity/factorization goals, verified bounded breadth-first search, and a command-line interface. A deterministic synthetic generator covers six narrow problem families; the evaluation engine rechecks returned proofs, records search metrics and provenance, and supports family-level data splits. The baseline CI suite contains 133 tests. A new branch adds a separately checked elementary elimination rule for a pair of linear equations; it is not yet merged or CI-validated. This remains a narrow symbolic prototype, not a general Olympiad algebra solver. The CLI parser still does not parse systems, natural-language statements, symbolic denominators, general rational equations, or inequalities. No learned policy or official Olympiad benchmark is included.
+> **Project status: v0.1.0 symbolic prototype, extended with a merged linear-system elimination rule; experimental neural core on a feature branch.** The package includes a typed exact-polynomial core, per-symbol domains and assumptions, a parser and renderer for single polynomial relations, three single-equation transformations, one separately checked row-elimination rule for exactly two linear equations, typed goals, verified bounded breadth-first search, and a command-line interface. A deterministic synthetic generator covers six narrow problem families; the evaluation engine rechecks returned proofs, records search metrics and provenance, and supports family-level data splits. The systems rule is available through the typed rule API but is not exposed through the parser or CLI. The experimental learning package adds a small dependency-free MLP with backpropagation and an XOR test; it is not yet connected to proof search and does not make mathematical validity decisions. GitHub reports no workflow runs or status checks for the merged systems PR, so hosted CI success is not claimed. This remains a narrow symbolic prototype, not a general Olympiad algebra solver. The parser still does not handle systems, natural-language statements, symbolic denominators, general rational equations, or inequalities. No official Olympiad benchmark or measured neural-guidance result is included.
 
 ## Quickstart
 
@@ -38,13 +38,13 @@ python -m unittest discover -s alphaalgebra/tests -v
 
 The parser accepts one equation or order relation over exact polynomial expressions. Supported syntax includes rational and decimal constants, identifiers, addition, subtraction, multiplication, division by a nonzero rational constant, parentheses, implicit multiplication, and non-negative integer powers.
 
-The three currently merged single-equation transformation rules are:
+The three single-equation transformation rules are:
 
 1. Polynomial equation-to-zero normalization.
 2. Exact factorization of supported univariate quadratics with rational roots.
 3. Exact solving of supported univariate linear equations, subject to declared domains and assumptions.
 
-The active development branch adds a fourth rule, `eliminate_linear_variable`, for a pair of linear polynomial equations. It replaces the first equation by an exact rational linear combination that removes a shared variable, retains the second equation, and is accepted only by an independent checker. Because the coefficient used for the row operation is required to be nonzero, the operation is invertible and preserves the solution set. This rule is available through the typed rule API on its development branch; the parser, CLI and synthetic benchmark do not yet expose system problems.
+The merged `eliminate_linear_variable` rule handles exactly two linear polynomial equations. It replaces the first equation by an exact rational linear combination that removes a shared variable, retains the second equation, and is accepted only by a separate checker. Because the coefficient used for the row operation is required to be nonzero, the operation is invertible and preserves the solution set. The rule is available through the typed rule API; the parser, CLI and synthetic benchmark do not yet expose system problems.
 
 The goal layer includes exact equation solutions, polynomial identities, and rational-root quadratic factorization. The search engine accepts only candidate transitions that pass their registered checker.
 
@@ -56,7 +56,7 @@ The central research question is:
 
 > Can learned guidance improve the efficiency of symbolic algebra proof search while preserving independently verified correctness?
 
-The architecture separates symbolic candidate generation, independent verification, and bounded search. A neural policy is a later experiment: it may rank legal candidates but must never determine mathematical validity or override a failed checker.
+The architecture separates symbolic candidate generation, independent verification, and bounded search. An experimental dependency-free MLP now provides a small neural-computation foundation. It is not yet a search policy. Any future neural policy may rank legal candidates but must never determine mathematical validity or override a failed checker. See [Experimental neural core](docs/NEURAL_CORE.md).
 
 ### Design principles
 
@@ -100,6 +100,8 @@ alphaalgebra/
     synthetic.py
   evaluation/
     symbolic.py
+  learning/
+    network.py
   tests/
 docs/
   ALPHAALGEBRA_SPEC.md
@@ -112,9 +114,10 @@ The inherited geometry implementation remains in the repository root for provena
 ## Roadmap
 
 1. **v0.1.0 symbolic prototype — complete for the documented fragment:** exact polynomial AST, domain-aware assumptions, parser/renderer, three independently checked single-equation rules, typed goals, bounded search, CLI, synthetic generation, and family-aware evaluation.
-2. **Broaden symbolic mathematics:** system-aware problem representation and parsing; verified substitution and elimination; rational equations with denominator constraints; inequalities with sign-sensitive transformations.
-3. **External evaluation:** curate held-out Olympiad algebra problems with source/licensing review, then report solve coverage and failure categories.
-4. **Learned guidance experiment:** only after a meaningful symbolic baseline and measured search bottleneck exist; compare under matched budgets without making the model a correctness authority.
+2. **Verified linear-system step — merged:** one exact, invertible elimination operation for a pair of linear equations, with a separate checker; system parsing and full solving remain future work.
+3. **Broaden symbolic mathematics:** system-aware problem representation and parsing; verified substitution and elimination; rational equations with denominator constraints; inequalities with sign-sensitive transformations.
+4. **External evaluation:** curate held-out Olympiad algebra problems with source/licensing review, then report solve coverage and failure categories.
+5. **Neural guidance experiment:** the dependency-free MLP core is implemented as an isolated experiment. Before connecting it to proof search, define a leakage-resistant candidate-ranking dataset and compare against symbolic-only search under matched budgets. The verifier remains the correctness authority.
 
 See the [technical specification](docs/ALPHAALGEBRA_SPEC.md), [architecture overhaul](docs/ARCHITECTURE_OVERHAUL.md), and [synthetic baseline protocol](docs/SYNTHETIC_BASELINE.md).
 

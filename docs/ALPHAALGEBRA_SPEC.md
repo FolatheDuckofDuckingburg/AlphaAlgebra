@@ -1,9 +1,9 @@
 # AlphaAlgebra: Technical Specification
 
-**Status:** v0.1.0 symbolic prototype — complete for the documented polynomial fragment  
+**Status:** v0.1.0 symbolic prototype with merged linear-system elimination; experimental neural core on a feature branch  
 **Project:** AlphaAlgebra  
 **Repository origin:** `google-deepmind/alphageometry`  
-**Implementation status:** The separate `alphaalgebra` package contains a typed exact-polynomial core, per-symbol domains and assumptions, a parser and renderer for single polynomial relations, three registered single-equation transformations with separate exact checkers, typed solution/identity/factorization goals, verified bounded breadth-first search, a CLI, and a deterministic synthetic generator/evaluation pipeline with family-level splits. The CI suite contains 133 tests. The merged v0.1.0 prototype does not include natural-language parsing, systems, symbolic denominators, general rational equations, inequalities, a trained policy, or an official Olympiad benchmark. It is not a general Olympiad algebra solver.
+**Implementation status:** The `alphaalgebra` package contains a typed exact-polynomial core, per-symbol domains and assumptions, a single-relation parser/renderer, three single-equation transformations, one separately checked linear-system elimination rule, typed goals, verified bounded breadth-first search, a CLI, and a deterministic synthetic generator/evaluation pipeline with family-level splits. The merged elimination rule is available through the typed rule API but is not exposed through system parsing or the CLI. A separate feature branch adds a dependency-free MLP with sigmoid activations, mean-squared error, backpropagation, deterministic seeds, and XOR tests; it is not connected to proof search. GitHub reports no workflow runs or status checks for the merged systems PR, so hosted CI success is not claimed. The project still lacks natural-language parsing, system-aware parsing/goals, symbolic denominators, general rational equations, inequalities, a trained candidate-ranking policy, and an official Olympiad benchmark. It is not a general Olympiad algebra solver.
 
 ## 1. Purpose
 
@@ -219,7 +219,8 @@ Report denominators, timeout policy, hardware, software versions, random seeds, 
 - [x] Record rule identifiers, versions, equivalence semantics, and side-condition metadata.
 - [x] Add separate registered checkers that compare exact polynomial residuals, expand proposed factors, or independently verify the unique linear root.
 - [x] Preserve assumptions and enforce declared integer/natural domains plus nonzero/positive restrictions in the linear solver and its checker.
-- [ ] Expand the rule library to identities, substitution, general elimination, rational equations, and inequalities with explicit side conditions.\n- [ ] Add one verified elementary elimination step for exactly two linear polynomial equations over Q (implemented on a development branch; pending CI and review).
+- [ ] Expand the rule library to identities, substitution, general elimination, rational equations, and inequalities with explicit side conditions.
+- [x] Add one verified elementary elimination step for exactly two linear polynomial equations over Q (merged; typed rule API only, not yet exposed through parsing or CLI).
 
 **Acceptance boundary:** the implemented rules have focused positive, negative, unsupported-input, and tampering tests. The checkers are independent of the transformation producers, but share the exact AST-to-polynomial conversion substrate. This is a narrow trusted kernel, not a general proof verifier.
  
@@ -259,11 +260,13 @@ The current search is incomplete beyond its rule library and resource budgets. T
 
 ### M6 — Neural guidance experiment
 
-- Train a policy to rank legal candidate steps.
-- Compare against symbolic-only search under matched budgets.
-- Preserve verifier authority.
+- [x] Add an isolated, dependency-free MLP implementation with sigmoid activations, mean-squared error, backpropagation, deterministic initialization, and an XOR regression test.
+- [ ] Define a leakage-resistant dataset of verified search states and legal candidate actions.
+- [ ] Train a policy to rank legal candidate steps.
+- [ ] Compare against symbolic-only search under matched budgets.
+- Preserve verifier authority at every step.
 
-**Acceptance:** report whether guidance improves measured search efficiency; a negative result is valid.
+**Acceptance:** report whether guidance improves measured search efficiency; a negative result is valid. The MLP implementation alone is not a learned search policy and does not demonstrate algebra-solving performance.
 
 ### M7 — Additional algebra domains
 
@@ -299,7 +302,7 @@ Open decisions for implementation include the Python version and packaging layou
 
 The v0.1.0 prototype contains immutable rational, symbol, sum, product, and power nodes; typed equations and order relations; exact sparse multivariate polynomial conversion; and proof states carrying assumptions and per-symbol number-domain declarations. Natural numbers are defined as non-negative integers. A small parser and renderer handle one polynomial relation at a time.
 
-The three transformations merged in v0.1.0 are polynomial equation-to-zero normalization, exact rational-root factorization of supported univariate quadratics, and exact univariate linear-equation solving. The development branch `feat/verified-linear-system-elimination` adds a fourth rule for one invertible elimination step on a pair of linear polynomial equations. It replaces one equation by a rational linear combination that cancels a shared variable, retains the other equation, and has a separate checker that recomputes the exact row operation. The rule is not yet merged or CI-validated. Each has a separate checker. The polynomial checker compares exact source and target residuals; the factorization checker expands the proposed product; and the linear checker independently establishes the degree-one variable, checks the proposed rational root by substitution, and enforces declared domains and nonzero/positive assumptions. The checkers are independent of transformation producers but share the AST-to-polynomial conversion substrate.
+The three transformations merged in v0.1.0 are polynomial equation-to-zero normalization, exact rational-root factorization of supported univariate quadratics, and exact univariate linear-equation solving. The merged linear-system rule adds one invertible elimination step for a pair of linear polynomial equations. It replaces one equation by a rational linear combination that cancels a shared variable, retains the other equation, and has a separate checker that recomputes the exact row operation. It is available through the typed rule API, but not yet through system parsing, typed system goals, or the CLI. Each has a separate checker. The polynomial checker compares exact source and target residuals; the factorization checker expands the proposed product; and the linear checker independently establishes the degree-one variable, checks the proposed rational root by substitution, and enforces declared domains and nonzero/positive assumptions. The checkers are independent of transformation producers but share the AST-to-polynomial conversion substrate.
 
 Verified candidate generation and deterministic bounded breadth-first search support typed equation-solution, polynomial-identity, and quadratic-factorization goals. The package also includes conservative optional polynomial state keys, depth/node/cooperative-time budgets, a CLI, six deterministic synthetic problem families, family-level data splits, and an evaluation engine that rechecks returned proofs and records reproducibility metadata. The CI suite contains 133 tests. This is software validation and a synthetic regression baseline, not evidence of Olympiad-level solve coverage.
 
