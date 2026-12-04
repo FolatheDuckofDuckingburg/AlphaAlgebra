@@ -218,3 +218,50 @@ def verify_linear_variable_elimination(step: TransformationStep) -> bool:
     except (TypeError, ValueError, AttributeError, ZeroDivisionError):
         return False
     return actual == expected
+
+
+
+SUBSTITUTE_LINEAR_VARIABLE = "substitute_linear_variable"
+
+
+def verify_linear_variable_substitution(step: TransformationStep) -> bool:
+    """Verify substitution by an exact invertible row operation over Q."""
+    if not isinstance(step, TransformationStep):
+        return False
+    if (
+        step.rule_id != SUBSTITUTE_LINEAR_VARIABLE
+        or step.semantics is not RelationSemantics.EQUIVALENCE
+        or step.side_conditions != ()
+        or not isinstance(step.before, ProofState)
+        or not isinstance(step.after, ProofState)
+        or step.before.assumptions != step.after.assumptions
+        or len(step.before.relations) != 2
+        or len(step.after.relations) != 2
+        or not all(isinstance(item, Equation) for item in step.before.relations)
+        or not all(isinstance(item, Equation) for item in step.after.relations)
+        or step.after.relations[0] != step.before.relations[0]
+    ):
+        return False
+
+    first, second = step.before.relations
+    proposed = step.after.relations[1]
+    if proposed.right != Rational(0):
+        return False
+    try:
+        p1 = _difference(polynomial_from_expr(first.left), polynomial_from_expr(first.right))
+        p2 = _difference(polynomial_from_expr(second.left), polynomial_from_expr(second.right))
+        c1 = _linear_system_coefficients(p1)
+        c2 = _linear_system_coefficients(p2)
+        if c1 is None or c2 is None:
+            return False
+        shared = sorted(name for name in c1.keys() & c2.keys() if c1[name] and c2[name])
+        if not shared:
+            return False
+        variable = shared[0]
+        # If E1 is a*x + r = 0 and E2 is b*x + s = 0,
+        # substitution gives s - (b/a)r = p2 - (b/a)p1.
+        expected = p2 + p1 * Polynomial.constant(-c2[variable] / c1[variable])
+        actual = polynomial_from_expr(proposed.left)
+    except (TypeError, ValueError, AttributeError, ZeroDivisionError):
+        return False
+    return actual == expected

@@ -55,6 +55,7 @@ def default_rule_registry() -> RuleRegistry:
     from alphaalgebra.verification.rule_checkers import (
         verify_linear_equation_solution,
         verify_linear_variable_elimination,
+        verify_linear_variable_substitution,
         verify_polynomial_equation_to_zero,
         verify_rational_quadratic_factorization,
     )
@@ -63,11 +64,12 @@ def default_rule_registry() -> RuleRegistry:
         RationalQuadraticFactorizationRule,
         LinearEquationSolvingRule,
     )
-    from .systems import LinearVariableEliminationRule
+    from .systems import LinearVariableEliminationRule, LinearVariableSubstitutionRule
 
     registry = RuleRegistry()
     registry.register(PolynomialEquationToZeroRule(), verify_polynomial_equation_to_zero)
     registry.register(RationalQuadraticFactorizationRule(), verify_rational_quadratic_factorization)
     registry.register(LinearEquationSolvingRule(), verify_linear_equation_solution)
     registry.register(LinearVariableEliminationRule(), verify_linear_variable_elimination)
+    registry.register(LinearVariableSubstitutionRule(), verify_linear_variable_substitution)
     return registry

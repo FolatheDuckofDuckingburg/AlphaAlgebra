@@ -20,6 +20,7 @@ class RuleArchitectureTests(unittest.TestCase):
             "factor_rational_quadratic",
             "polynomial_equation_to_zero",
             "solve_linear_equation",
+            "substitute_linear_variable",
         ))
 
     def test_rule_proposes_transition_and_verifier_accepts_it(self):
