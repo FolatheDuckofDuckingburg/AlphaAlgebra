@@ -1,6 +1,6 @@
 # AlphaAlgebra: Technical Specification
 
-**Status:** v0.1.0 symbolic prototype with merged linear-system elimination; experimental neural core on a feature branch  
+**Status:** v0.1.0 symbolic prototype with merged linear-system elimination; merged experimental neural core  
 **Project:** AlphaAlgebra  
 **Repository origin:** `google-deepmind/alphageometry`  
 **Implementation status:** The `alphaalgebra` package contains a typed exact-polynomial core, per-symbol domains and assumptions, a single-relation parser/renderer, three single-equation transformations, separately checked linear-system elimination and substitution rules, typed goals, verified bounded breadth-first search, a CLI, and a deterministic synthetic generator/evaluation pipeline with family-level splits. The merged elimination rule and the new substitution rule (on the current feature branch) are available through the typed rule API but are not exposed through system parsing or the CLI. A separate feature branch adds a dependency-free MLP with sigmoid activations, mean-squared error, backpropagation, deterministic seeds, and XOR tests; it is not connected to proof search. GitHub reports no workflow runs or status checks for the merged systems PR, so hosted CI success is not claimed. The project still lacks natural-language parsing, system-aware parsing/goals, symbolic denominators, general rational equations, inequalities, a trained candidate-ranking policy, and an official Olympiad benchmark. It is not a general Olympiad algebra solver.
