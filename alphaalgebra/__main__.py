@@ -18,9 +18,11 @@ from alphaalgebra.problem import (
     render_proof,
     render_relation,
     render_state,
+    parse_system,
 )
 from alphaalgebra.rules import default_rule_registry
 from alphaalgebra.search import bounded_symbolic_search
+from alphaalgebra.verification import verify_step
 
 
 def _variable_in_equation(state: ProofState) -> str:
@@ -81,6 +83,18 @@ def build_parser() -> argparse.ArgumentParser:
     factor_command.add_argument("relation")
     _add_search_limits(factor_command)
 
+    system_command = commands.add_parser(
+        "system-step",
+        help="apply and independently verify one step on exactly two linear equations",
+    )
+    system_command.add_argument("system", help="two equations separated by ';'")
+    system_command.add_argument(
+        "--rule",
+        choices=["eliminate", "substitute"],
+        default="eliminate",
+        help="verified row operation to apply (default: eliminate)",
+    )
+
     benchmark_command = commands.add_parser("benchmark", help="run the synthetic symbolic baseline")
     benchmark_command.add_argument("--count", type=int, default=60)
     benchmark_command.add_argument("--seed", type=int, default=0)
@@ -117,6 +131,28 @@ def main(argv: list[str] | None = None) -> int:
                 raise ValueError("factor requires an equation, not an inequality")
             state = ProofState((relation,))
             return _run_search(state, QuadraticFactorizationGoal(), args)
+
+        if args.command == "system-step":
+            state = parse_system(args.system)
+            rule_id = (
+                "eliminate_linear_variable"
+                if args.rule == "eliminate"
+                else "substitute_linear_variable"
+            )
+            registry = default_rule_registry()
+            rule = registry.get(rule_id)
+            if not rule.is_applicable(state):
+                raise ValueError(
+                    "system is outside the supported fragment: expected exactly "
+                    "two affine-linear equations with a shared variable"
+                )
+            step = rule.apply(state)
+            verification = verify_step(step, registry)
+            if not verification.valid:
+                raise ValueError("proposed system transformation failed independent verification")
+            print(render_proof((step,)))
+            print("Verification: passed")
+            return 0
 
         if args.command == "benchmark":
             families = tuple(args.families) if args.families else DEFAULT_FAMILIES
