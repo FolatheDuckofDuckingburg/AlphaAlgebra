@@ -6,7 +6,7 @@ from .polynomial import (
     RationalQuadraticFactorizationRule,
     LinearEquationSolvingRule,
 )
-from .systems import LinearVariableEliminationRule
+from .systems import LinearVariableEliminationRule, LinearVariableSubstitutionRule
 from .registry import RuleRegistry, default_rule_registry
 
 __all__ = [
@@ -14,6 +14,7 @@ __all__ = [
     "RationalQuadraticFactorizationRule",
     "LinearEquationSolvingRule",
     "LinearVariableEliminationRule",
+    "LinearVariableSubstitutionRule",
     "RuleRegistry",
     "TransformationRule",
     "default_rule_registry",
