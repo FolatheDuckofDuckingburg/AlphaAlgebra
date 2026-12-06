@@ -40,7 +40,7 @@ class AlphaAlgebraCliTests(unittest.TestCase):
         ])
         self.assertEqual(status, 0)
         self.assertIn("eliminate_linear_variable", output)
-        self.assertIn("2*y - 4 = 0", output)
+        self.assertIn("-4 + 2*y = 0", output)
         self.assertIn("Verification: passed", output)
         self.assertEqual(error, "")
 
