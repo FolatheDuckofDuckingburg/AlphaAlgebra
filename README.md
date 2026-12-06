@@ -50,7 +50,7 @@ The merged `eliminate_linear_variable` and `substitute_linear_variable` rules ha
 
 The goal layer includes exact equation solutions, polynomial identities, and rational-root quadratic factorization. The search engine accepts only candidate transitions that pass their registered checker.
 
-The parser does not accept symbolic denominators, negative/fractional powers, chained relations, systems, or natural-language problem statements. The broader rule library does not yet implement substitution, general elimination, general rational equations, or inequalities. A high solve rate on the included synthetic families is not evidence of broad algebra ability.
+The parser does not accept symbolic denominators, negative/fractional powers, chained relations, or natural-language problem statements. The current system interface is limited to exactly two affine-linear equations and one verified row operation per invocation; multi-step system solving, general elimination, general rational equations, and inequalities remain unsupported. A high solve rate on the included synthetic families is not evidence of broad algebra ability.
 
 ## Research direction
 
@@ -116,12 +116,12 @@ The inherited geometry implementation remains in the repository root for provena
 ## Roadmap
 
 1. **v0.1.0 symbolic prototype — complete for the documented fragment:** exact polynomial AST, domain-aware assumptions, parser/renderer, three independently checked single-equation rules, typed goals, bounded search, CLI, synthetic generation, and family-aware evaluation.
-2. **Verified linear-system step — merged:** one exact, invertible elimination operation for a pair of linear equations, with a separate checker; system parsing and full solving remain future work.
+2. **Verified linear-system interface — in development:** exact elimination and substitution rules have separate checkers; the development branch adds a two-equation parser and a CLI for one verified step. Multi-step solving remains future work.
 3. **Broaden symbolic mathematics:** extend verified multi-step system solving and goals; rational equations with denominator constraints; inequalities with sign-sensitive transformations.
 4. **External evaluation:** curate held-out Olympiad algebra problems with source/licensing review, then report solve coverage and failure categories.
 5. **Neural guidance experiment:** the dependency-free MLP core is implemented as an isolated experiment. Before connecting it to proof search, define a leakage-resistant candidate-ranking dataset and compare against symbolic-only search under matched budgets. The verifier remains the correctness authority.
 
-See the [technical specification](docs/ALPHAALGEBRA_SPEC.md), [architecture overhaul](docs/ARCHITECTURE_OVERHAUL.md), and [synthetic baseline protocol](docs/SYNTHETIC_BASELINE.md).
+See the [technical specification](docs/ALPHAALGEBRA_SPEC.md), [architecture overhaul](docs/ARCHITECTURE_OVERHAUL.md), [two-equation system interface](docs/TWO_EQUATION_SYSTEM_INTERFACE.md), and [synthetic baseline protocol](docs/SYNTHETIC_BASELINE.md).
 
 ## Relationship to AlphaGeometry
 
