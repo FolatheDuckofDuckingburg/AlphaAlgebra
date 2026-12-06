@@ -34,6 +34,46 @@ class AlphaAlgebraCliTests(unittest.TestCase):
         self.assertIn("x - 3", output)
         self.assertEqual(error, "")
 
+    def test_system_step_elimination_is_verified(self):
+        status, output, error = self.run_cli([
+            "system-step", "x + y = 5; x - y = 1",
+        ])
+        self.assertEqual(status, 0)
+        self.assertIn("eliminate_linear_variable", output)
+        self.assertIn("-4 + 2*y = 0", output)
+        self.assertIn("Verification: passed", output)
+        self.assertEqual(error, "")
+
+    def test_system_step_substitution_is_verified(self):
+        status, output, error = self.run_cli([
+            "system-step", "x + y = 5; x - y = 1", "--rule", "substitute",
+        ])
+        self.assertEqual(status, 0)
+        self.assertIn("substitute_linear_variable", output)
+        self.assertIn("Verification: passed", output)
+        self.assertEqual(error, "")
+
+    def test_system_step_rejects_nonlinear_input(self):
+        status, output, error = self.run_cli([
+            "system-step", "x*y = 5; x - y = 1",
+        ])
+        self.assertEqual(status, 2)
+        self.assertIn("shared variable", error)
+
+    def test_system_step_requires_exactly_two_equations(self):
+        status, output, error = self.run_cli([
+            "system-step", "x + y = 5",
+        ])
+        self.assertEqual(status, 2)
+        self.assertIn("exactly two equations", error)
+
+    def test_system_step_rejects_inequalities(self):
+        status, output, error = self.run_cli([
+            "system-step", "x + y < 5; x - y = 1",
+        ])
+        self.assertEqual(status, 2)
+        self.assertIn("equations only", error)
+
     def test_benchmark_command_emits_reproducible_metadata(self):
         status, output, error = self.run_cli([
             "benchmark", "--count", "6", "--seed", "12",

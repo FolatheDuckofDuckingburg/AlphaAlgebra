@@ -4,7 +4,7 @@
 
 AlphaAlgebra explores whether explicit mathematical representations, symbolic transformations, and independently checkable proof steps can support algebra problem solving. Its research target is Olympiad-style algebra, approached incrementally.
 
-> **Project status: v0.1.0 symbolic prototype, extended with a merged linear-system elimination rule; merged experimental neural core.** The package includes a typed exact-polynomial core, per-symbol domains and assumptions, a parser and renderer for single polynomial relations, three single-equation transformations, separately checked elimination and substitution rules for exactly two linear equations, typed goals, verified bounded breadth-first search, and a command-line interface. A deterministic synthetic generator covers six narrow problem families; the evaluation engine rechecks returned proofs, records search metrics and provenance, and supports family-level data splits. The systems rule is available through the typed rule API but is not exposed through the parser or CLI. The experimental learning package adds a small dependency-free MLP with backpropagation and an XOR test; it is not yet connected to proof search and does not make mathematical validity decisions. GitHub reports no workflow runs or status checks for the merged systems PR, so hosted CI success is not claimed. This remains a narrow symbolic prototype, not a general Olympiad algebra solver. The parser still does not handle systems, natural-language statements, symbolic denominators, general rational equations, or inequalities. No official Olympiad benchmark or measured neural-guidance result is included.
+> **Project status: v0.1.0 symbolic prototype, extended with a merged linear-system elimination rule; merged experimental neural core.** The package includes a typed exact-polynomial core, per-symbol domains and assumptions, a parser and renderer for single relations and exactly two-equation systems, three single-equation transformations, separately checked elimination and substitution rules for exactly two linear equations, typed goals, verified bounded breadth-first search, and a command-line interface. A deterministic synthetic generator covers six narrow problem families; the evaluation engine rechecks returned proofs, records search metrics and provenance, and supports family-level data splits. The system parser and `system-step` CLI expose one independently verified elimination or substitution step; this is not a complete system solver. The experimental learning package adds a small dependency-free MLP with backpropagation and an XOR test; it is not yet connected to proof search and does not make mathematical validity decisions. The latest main-branch test workflow passed after the verified substitution PR was merged on 2026-12-04. This remains a narrow symbolic prototype, not a general Olympiad algebra solver. The parser still does not handle natural-language statements, symbolic denominators, general rational equations, or inequalities. No official Olympiad benchmark or measured neural-guidance result is included.
 
 ## Quickstart
 
@@ -23,6 +23,8 @@ alphaalgebra parse "2x + 1 = 7"
 alphaalgebra solve "2x + 1 = 7"
 alphaalgebra solve "2x + 1 = 7" --domain integer
 alphaalgebra factor "x^2 - 5x + 6 = 0"
+alphaalgebra system-step "x + y = 5; x - y = 1" --rule eliminate
+alphaalgebra system-step "x + y = 5; x - y = 1" --rule substitute
 alphaalgebra benchmark --count 60 --seed 2026
 ```
 
@@ -36,7 +38,7 @@ python -m unittest discover -s alphaalgebra/tests -v
 
 ## Current mathematical scope
 
-The parser accepts one equation or order relation over exact polynomial expressions. Supported syntax includes rational and decimal constants, identifiers, addition, subtraction, multiplication, division by a nonzero rational constant, parentheses, implicit multiplication, and non-negative integer powers.
+The parser accepts one equation or order relation over exact polynomial expressions. The `parse_system` entry point accepts exactly two equations separated by a semicolon for the supported linear-system step interface. Supported syntax includes rational and decimal constants, identifiers, addition, subtraction, multiplication, division by a nonzero rational constant, parentheses, implicit multiplication, and non-negative integer powers.
 
 The three single-equation transformation rules are:
 
@@ -44,11 +46,11 @@ The three single-equation transformation rules are:
 2. Exact factorization of supported univariate quadratics with rational roots.
 3. Exact solving of supported univariate linear equations, subject to declared domains and assumptions.
 
-The merged `eliminate_linear_variable` and `substitute_linear_variable` rules handle exactly two linear polynomial equations. Elimination replaces the first equation by an exact rational linear combination that removes a shared variable; substitution retains the first equation and replaces the second with the exact result of substituting the variable isolated by the first. Both are invertible rational row operations and have separate checkers. They are available through the typed rule API; the parser, CLI and synthetic benchmark do not yet expose system problems. See [linear-system elimination](docs/LINEAR_SYSTEM_ELIMINATION.md) and [linear-system substitution](docs/LINEAR_SYSTEM_SUBSTITUTION.md).
+The merged `eliminate_linear_variable` and `substitute_linear_variable` rules handle exactly two linear polynomial equations. Elimination replaces the first equation by an exact rational linear combination that removes a shared variable; substitution retains the first equation and replaces the second with the exact result of substituting the variable isolated by the first. Both are invertible rational row operations and have separate checkers. The `system-step` CLI applies one of these transformations and runs its independent checker before printing the proof step. It does not solve the resulting system or expose systems to the synthetic benchmark. See [linear-system elimination](docs/LINEAR_SYSTEM_ELIMINATION.md) and [linear-system substitution](docs/LINEAR_SYSTEM_SUBSTITUTION.md).
 
 The goal layer includes exact equation solutions, polynomial identities, and rational-root quadratic factorization. The search engine accepts only candidate transitions that pass their registered checker.
 
-The parser does not accept symbolic denominators, negative/fractional powers, chained relations, systems, or natural-language problem statements. The broader rule library does not yet implement substitution, general elimination, general rational equations, or inequalities. A high solve rate on the included synthetic families is not evidence of broad algebra ability.
+The parser does not accept symbolic denominators, negative/fractional powers, chained relations, or natural-language problem statements. The current system interface is limited to exactly two affine-linear equations and one verified row operation per invocation; multi-step system solving, general elimination, general rational equations, and inequalities remain unsupported. A high solve rate on the included synthetic families is not evidence of broad algebra ability.
 
 ## Research direction
 
@@ -114,12 +116,12 @@ The inherited geometry implementation remains in the repository root for provena
 ## Roadmap
 
 1. **v0.1.0 symbolic prototype — complete for the documented fragment:** exact polynomial AST, domain-aware assumptions, parser/renderer, three independently checked single-equation rules, typed goals, bounded search, CLI, synthetic generation, and family-aware evaluation.
-2. **Verified linear-system step — merged:** one exact, invertible elimination operation for a pair of linear equations, with a separate checker; system parsing and full solving remain future work.
-3. **Broaden symbolic mathematics:** system-aware problem representation and parsing; verified substitution and elimination; rational equations with denominator constraints; inequalities with sign-sensitive transformations.
+2. **Verified linear-system interface — in development:** exact elimination and substitution rules have separate checkers; the development branch adds a two-equation parser and a CLI for one verified step. Multi-step solving remains future work.
+3. **Broaden symbolic mathematics:** extend verified multi-step system solving and goals; rational equations with denominator constraints; inequalities with sign-sensitive transformations.
 4. **External evaluation:** curate held-out Olympiad algebra problems with source/licensing review, then report solve coverage and failure categories.
 5. **Neural guidance experiment:** the dependency-free MLP core is implemented as an isolated experiment. Before connecting it to proof search, define a leakage-resistant candidate-ranking dataset and compare against symbolic-only search under matched budgets. The verifier remains the correctness authority.
 
-See the [technical specification](docs/ALPHAALGEBRA_SPEC.md), [architecture overhaul](docs/ARCHITECTURE_OVERHAUL.md), and [synthetic baseline protocol](docs/SYNTHETIC_BASELINE.md).
+See the [technical specification](docs/ALPHAALGEBRA_SPEC.md), [architecture overhaul](docs/ARCHITECTURE_OVERHAUL.md), [two-equation system interface](docs/TWO_EQUATION_SYSTEM_INTERFACE.md), and [synthetic baseline protocol](docs/SYNTHETIC_BASELINE.md).
 
 ## Relationship to AlphaGeometry
 

@@ -184,3 +184,23 @@ def parse_problem(
     if not isinstance(assumptions, Assumptions):
         raise TypeError("assumptions must be an Assumptions value")
     return ProofState((parse_relation(source),), assumptions)
+
+
+def parse_system(
+    source: str,
+    assumptions: Assumptions | None = None,
+) -> ProofState:
+    """Parse exactly two polynomial equations separated by one semicolon."""
+    if not isinstance(source, str) or not source.strip():
+        raise ValueError("system must be a non-empty string")
+    parts = source.split(";")
+    if len(parts) != 2 or any(not part.strip() for part in parts):
+        raise ValueError("system must contain exactly two equations separated by ';'")
+    if assumptions is None:
+        assumptions = Assumptions()
+    if not isinstance(assumptions, Assumptions):
+        raise TypeError("assumptions must be an Assumptions value")
+    relations = tuple(parse_relation(part.strip()) for part in parts)
+    if not all(isinstance(relation, Equation) for relation in relations):
+        raise ValueError("system-step supports equations only, not inequalities")
+    return ProofState(relations, assumptions)
