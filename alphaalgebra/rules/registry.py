@@ -65,6 +65,10 @@ def default_rule_registry() -> RuleRegistry:
         LinearEquationSolvingRule,
     )
     from .systems import LinearVariableEliminationRule, LinearVariableSubstitutionRule
+    from .system_solution import (
+        SolveSeparatedLinearSystemRule,
+        verify_separated_linear_system_solution,
+    )
 
     registry = RuleRegistry()
     registry.register(PolynomialEquationToZeroRule(), verify_polynomial_equation_to_zero)
@@ -72,4 +76,5 @@ def default_rule_registry() -> RuleRegistry:
     registry.register(LinearEquationSolvingRule(), verify_linear_equation_solution)
     registry.register(LinearVariableEliminationRule(), verify_linear_variable_elimination)
     registry.register(LinearVariableSubstitutionRule(), verify_linear_variable_substitution)
+    registry.register(SolveSeparatedLinearSystemRule(), verify_separated_linear_system_solution)
     return registry
