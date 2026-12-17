@@ -74,6 +74,17 @@ class AlphaAlgebraCliTests(unittest.TestCase):
         self.assertEqual(status, 2)
         self.assertIn("equations only", error)
 
+    def test_system_solve_returns_verified_multistep_derivation(self):
+        status, output, error = self.run_cli([
+            "system-solve", "x + y = 5; x - y = 1",
+        ])
+        self.assertEqual(status, 0)
+        self.assertIn("eliminate_linear_variable", output)
+        self.assertIn("substitute_linear_variable", output)
+        self.assertIn("x = 3", output)
+        self.assertIn("y = 2", output)
+        self.assertEqual(error, "")
+
     def test_benchmark_command_emits_reproducible_metadata(self):
         status, output, error = self.run_cli([
             "benchmark", "--count", "6", "--seed", "12",
