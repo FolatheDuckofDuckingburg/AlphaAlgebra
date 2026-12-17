@@ -58,6 +58,7 @@ def default_rule_registry() -> RuleRegistry:
         verify_linear_variable_substitution,
         verify_polynomial_equation_to_zero,
         verify_rational_quadratic_factorization,
+        verify_separated_linear_system_solution,
     )
     from .polynomial import (
         PolynomialEquationToZeroRule,
@@ -65,10 +66,7 @@ def default_rule_registry() -> RuleRegistry:
         LinearEquationSolvingRule,
     )
     from .systems import LinearVariableEliminationRule, LinearVariableSubstitutionRule
-    from .system_solution import (
-        SolveSeparatedLinearSystemRule,
-        verify_separated_linear_system_solution,
-    )
+    from .system_solution import SolveSeparatedLinearSystemRule
 
     registry = RuleRegistry()
     registry.register(PolynomialEquationToZeroRule(), verify_polynomial_equation_to_zero)
