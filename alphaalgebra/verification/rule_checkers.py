@@ -265,3 +265,76 @@ def verify_linear_variable_substitution(step: TransformationStep) -> bool:
     except (TypeError, ValueError, AttributeError, ZeroDivisionError):
         return False
     return actual == expected
+
+
+SOLVE_SEPARATED_LINEAR_SYSTEM = "solve_separated_linear_system"
+
+
+def _single_variable_root(relation: Equation) -> tuple[str, Fraction] | None:
+    """Independently extract the unique rational root of an affine equation."""
+    try:
+        residual = _difference(
+            polynomial_from_expr(relation.left),
+            polynomial_from_expr(relation.right),
+        )
+    except (TypeError, ValueError, AttributeError):
+        return None
+    coefficients: dict[str, Fraction] = {}
+    constant = Fraction(0)
+    for monomial, coefficient in residual.terms:
+        if not monomial:
+            constant += coefficient
+        elif len(monomial) == 1 and monomial[0][1] == 1:
+            name = monomial[0][0]
+            coefficients[name] = coefficients.get(name, Fraction(0)) + coefficient
+        else:
+            return None
+    coefficients = {name: value for name, value in coefficients.items() if value}
+    if len(coefficients) != 1:
+        return None
+    name, coefficient = next(iter(coefficients.items()))
+    return name, -constant / coefficient
+
+
+def _root_respects_assumptions(state: ProofState, variable: str, value: Fraction) -> bool:
+    assumptions = state.assumptions
+    domain = assumptions.domain_of(variable)
+    if assumptions.is_integer(variable) and value.denominator != 1:
+        return False
+    if domain is not None and domain.value == "natural" and value < 0:
+        return False
+    if assumptions.is_nonzero(variable) and value == 0:
+        return False
+    if assumptions.is_positive(variable) and value <= 0:
+        return False
+    return True
+
+
+def verify_separated_linear_system_solution(step: TransformationStep) -> bool:
+    """Verify both output assignments against their respective source equations."""
+    if not isinstance(step, TransformationStep):
+        return False
+    if (
+        step.rule_id != SOLVE_SEPARATED_LINEAR_SYSTEM
+        or step.semantics is not RelationSemantics.EQUIVALENCE
+        or step.side_conditions != ()
+        or not isinstance(step.before, ProofState)
+        or not isinstance(step.after, ProofState)
+        or step.before.assumptions != step.after.assumptions
+        or len(step.before.relations) != 2
+        or len(step.after.relations) != 2
+        or not all(isinstance(item, Equation) for item in step.before.relations)
+        or not all(isinstance(item, Equation) for item in step.after.relations)
+    ):
+        return False
+    roots = tuple(_single_variable_root(item) for item in step.before.relations)
+    if any(root is None for root in roots) or roots[0][0] == roots[1][0]:
+        return False
+    for output, (name, value) in zip(step.after.relations, roots):
+        if not isinstance(output.left, Symbol) or output.left.name != name:
+            return False
+        if not isinstance(output.right, Rational) or output.right.value != value:
+            return False
+        if not _root_respects_assumptions(step.before, name, value):
+            return False
+    return True
