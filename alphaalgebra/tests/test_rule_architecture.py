@@ -20,6 +20,7 @@ class RuleArchitectureTests(unittest.TestCase):
             "factor_rational_quadratic",
             "polynomial_equation_to_zero",
             "solve_linear_equation",
+            "solve_separated_linear_system",
             "substitute_linear_variable",
         ))
 
