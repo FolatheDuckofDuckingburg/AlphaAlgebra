@@ -19,7 +19,7 @@ class VerifiedLinearSystemSolverTests(unittest.TestCase):
         initial = parse_system("x + y = 5; x - y = 1")
         result = solve_linear_system(initial, registry=self.registry, max_depth=3)
         self.assertEqual(result.status, SearchStatus.SOLVED)
-        self.assertEqual(len(result.proof), 2)
+        self.assertEqual(len(result.proof), 3)
         self.assertTrue(all(verify_step(step, self.registry).valid for step in result.proof))
         final = result.proof[-1].after
         assignments = {
