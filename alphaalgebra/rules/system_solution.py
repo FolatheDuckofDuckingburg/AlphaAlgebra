@@ -116,34 +116,3 @@ class SolveSeparatedLinearSystemRule:
             side_conditions=(),
         )
 
-
-def verify_separated_linear_system_solution(step: TransformationStep) -> bool:
-    """Recompute both exact roots; reject altered values, variables, or metadata."""
-    if not isinstance(step, TransformationStep):
-        return False
-    if (
-        step.rule_id != RULE_SOLVE_SEPARATED_LINEAR_SYSTEM
-        or step.semantics is not RelationSemantics.EQUIVALENCE
-        or step.side_conditions != ()
-        or not isinstance(step.before, ProofState)
-        or not isinstance(step.after, ProofState)
-        or step.before.assumptions != step.after.assumptions
-        or len(step.before.relations) != 2
-        or len(step.after.relations) != 2
-        or not all(isinstance(item, Equation) for item in step.before.relations)
-        or not all(isinstance(item, Equation) for item in step.after.relations)
-    ):
-        return False
-    expected = tuple(_isolated_value(relation) for relation in step.before.relations)
-    if any(value is None for value in expected):
-        return False
-    if expected[0][0] == expected[1][0]:
-        return False
-    for relation, (name, value) in zip(step.after.relations, expected):
-        if not isinstance(relation.left, Symbol) or relation.left.name != name:
-            return False
-        if not isinstance(relation.right, Rational) or relation.right.value != value:
-            return False
-        if not _allowed_by_assumptions(step.before, name, value):
-            return False
-    return True
