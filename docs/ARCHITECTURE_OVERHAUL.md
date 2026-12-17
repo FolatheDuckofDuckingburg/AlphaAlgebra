@@ -226,8 +226,9 @@ The current `alphaalgebra` package provides:
 - Explicit per-symbol number-domain declarations attached to proof-state assumptions
 - Typed equations and order relations
 - Exact sparse multivariate polynomial normalization
-- A parser and renderer for single polynomial expressions and relations
+- A parser and renderer for single polynomial expressions and relations, plus a separate parser for exactly two equations
 - Exact polynomial equation-to-zero normalization, rational-root univariate quadratic factorization, and univariate linear-equation solving
+- Independently checked one-step elimination and substitution row operations for exactly two affine-linear equations over Q, exposed through `system-step`
 - Separate exact checkers for all three registered transformations
 - Typed equation-solution, polynomial-identity, quadratic-factorization, and isolated-variable goals
 - Verified candidate generation and bounded breadth-first symbolic search
@@ -236,8 +237,9 @@ The current `alphaalgebra` package provides:
 
 Important limitations remain:
 
-- No natural-language parser, system parser, or general rational-expression parser
-- No broad rule library: substitution, elimination, systems, symbolic-denominator equations, and inequalities are not implemented
+- No natural-language parser, typed system goals, multi-step system solver, or general rational-expression parser
+- System support is limited to one verified elimination or substitution row operation on exactly two affine-linear equations over Q; it is not a complete system solver
+- No broad rule library for symbolic-denominator equations or inequalities
 - No general-purpose proof verifier; the registered rule checkers cover only the three implemented transformations and share the AST-to-polynomial conversion substrate
 - Exact factorization is limited to univariate quadratics with rational roots; linear solving is limited to univariate degree-one polynomial equations
 - No learned policy or official Olympiad benchmark; the synthetic evaluation is deliberately matched to the current narrow rule set
@@ -261,7 +263,8 @@ The transition records for unimplemented rules are metadata only. The existing c
 - [x] Implement polynomial equation-to-zero normalization, exact rational-root quadratic factorization, and exact univariate linear solving.
 - [x] Register separate exact checkers for the three supported transformations.
 - [x] Attach per-symbol domains to assumptions and enforce integer/natural, nonzero, and positive restrictions in linear solving and verification.
-- [ ] Expand the rule library to polynomial identities, substitution, elimination, rational equations, and inequalities with explicit side conditions.
+- [x] Add independently checked one-step substitution and elimination operations for exactly two affine-linear equations over Q.
+- [ ] Expand the rule library to multi-step systems, rational equations, and inequalities with explicit side conditions.
 
 ### M3 — Deterministic symbolic baseline
 - [x] Implement deterministic candidate enumeration with independent verification before frontier insertion.
@@ -272,7 +275,7 @@ The transition records for unimplemented rules are metadata only. The existing c
 - [x] Preserve explicit per-symbol domains in canonical state identity.
 - [x] Add typed goals for polynomial identities and rational-root quadratic factorization, alongside exact equation solutions.
 - [x] Add a deterministic synthetic baseline with six narrow families, family-level splits, and independent proof-path rechecking.
-- [ ] Extend typed goals to inequalities, systems, and multi-part Olympiad objectives.
+- [ ] Extend typed goals to systems, inequalities, and multi-part Olympiad objectives.
 - [ ] Measure solve coverage and failure modes on held-out external Olympiad problems.
 
 The current implementation is an initial search kernel, not a capable Olympiad solver. Its default state key is structural; the opt-in polynomial key only canonicalizes supported equations by exact residual and preserves assumptions/domains. The search accepts a cooperative wall-clock budget but cannot interrupt a single long-running rule/checker. Neural policy and a broad algebra rule library remain future work.
@@ -291,16 +294,16 @@ The current implementation is an initial search kernel, not a capable Olympiad s
 
 ### M5 — External mathematical coverage and evaluation
 
-- [ ] Expand rules to substitution, elimination, systems, rational equations, and inequalities with explicit conditions.
+- [ ] Extend one-step system operations into verified multi-step solving; add rational equations and inequalities only with explicit conditions.
 - [ ] Curate external Olympiad algebra problems with provenance and redistribution review.
 - [ ] Evaluate held-out problem families and report solve coverage, proof validity, resource use, and failures.
 
-### M5 — Neural guidance
+### M6 — Neural guidance
 - Adapt or replace the inherited model stack behind the policy interface.
 - Train a candidate-action ranker on verified traces.
 - Compare against symbolic-only search under identical limits.
 
-### M6 — Research evaluation
+### M7 — Research evaluation
 - Run ablations and report success, failure, correctness, efficiency, and generalization.
 - Publish reproducible configurations and limitations.
 
