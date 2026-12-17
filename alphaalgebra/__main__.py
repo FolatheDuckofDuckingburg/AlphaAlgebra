@@ -22,6 +22,7 @@ from alphaalgebra.problem import (
 )
 from alphaalgebra.rules import default_rule_registry
 from alphaalgebra.search import bounded_symbolic_search
+from alphaalgebra.rules.system_solution import LinearSystemSolutionGoal
 from alphaalgebra.verification import verify_step
 
 
@@ -95,6 +96,13 @@ def build_parser() -> argparse.ArgumentParser:
         help="verified row operation to apply (default: eliminate)",
     )
 
+    system_solve_command = commands.add_parser(
+        "system-solve",
+        help="find a verified solution for a supported unique 2x2 rational linear system",
+    )
+    system_solve_command.add_argument("system", help="two equations separated by ';'")
+    _add_search_limits(system_solve_command)
+
     benchmark_command = commands.add_parser("benchmark", help="run the synthetic symbolic baseline")
     benchmark_command.add_argument("--count", type=int, default=60)
     benchmark_command.add_argument("--seed", type=int, default=0)
@@ -153,6 +161,10 @@ def main(argv: list[str] | None = None) -> int:
             print(render_proof((step,)))
             print("Verification: passed")
             return 0
+
+        if args.command == "system-solve":
+            state = parse_system(args.system)
+            return _run_search(state, LinearSystemSolutionGoal(), args)
 
         if args.command == "benchmark":
             families = tuple(args.families) if args.families else DEFAULT_FAMILIES
