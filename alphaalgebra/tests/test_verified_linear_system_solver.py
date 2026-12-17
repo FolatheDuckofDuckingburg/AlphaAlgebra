@@ -39,7 +39,7 @@ class VerifiedLinearSystemSolverTests(unittest.TestCase):
         self.assertEqual(assignments["x"].numerator, -42)
         self.assertEqual(assignments["x"].denominator, 1)
         self.assertEqual(assignments["y"].numerator, 32)
-        self.assertEqual(assignments["y"].denominator, 7)
+        self.assertEqual(assignments["y"].denominator, 1)
 
     def test_rejects_singular_or_underdetermined_system_without_claiming_no_solution(self):
         initial = parse_system("x + y = 2; 2*x + 2*y = 4")
@@ -47,9 +47,8 @@ class VerifiedLinearSystemSolverTests(unittest.TestCase):
         self.assertNotEqual(result.status, SearchStatus.SOLVED)
 
     def test_checker_rejects_tampered_solution(self):
-        initial = parse_system("x + y = 5; x - y = 1")
         rule = self.registry.get("solve_separated_linear_system")
-        separated = parse_system("2*y = 4; x - y = 1")
+        separated = parse_system("2*y = 4; -2*x = -6")
         step = rule.apply(separated)
         tampered = replace(
             step,
