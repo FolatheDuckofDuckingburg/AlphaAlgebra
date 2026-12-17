@@ -1,9 +1,9 @@
 # AlphaAlgebra: Technical Specification
 
-**Status:** v0.1.0 symbolic prototype with merged linear-system elimination; merged experimental neural core  
+**Status:** v0.1.0 symbolic prototype with verified one-step linear-system elimination and substitution; merged experimental neural core  
 **Project:** AlphaAlgebra  
 **Repository origin:** `google-deepmind/alphageometry`  
-**Implementation status:** The `alphaalgebra` package contains a typed exact-polynomial core, per-symbol domains and assumptions, a single-relation parser/renderer, three single-equation transformations, separately checked linear-system elimination and substitution rules, typed goals, verified bounded breadth-first search, a CLI, and a deterministic synthetic generator/evaluation pipeline with family-level splits. The merged elimination rule and the new substitution rule (on the current feature branch) are available through the typed rule API but are not exposed through system parsing or the CLI. A separate feature branch adds a dependency-free MLP with sigmoid activations, mean-squared error, backpropagation, deterministic seeds, and XOR tests; it is not connected to proof search. GitHub reports no workflow runs or status checks for the merged systems PR, so hosted CI success is not claimed. The project still lacks natural-language parsing, system-aware parsing/goals, symbolic denominators, general rational equations, inequalities, a trained candidate-ranking policy, and an official Olympiad benchmark. It is not a general Olympiad algebra solver.
+**Implementation status:** The `alphaalgebra` package contains a typed exact-polynomial core, per-symbol domains and assumptions, a single-relation parser/renderer, three single-equation transformations, separately checked linear-system elimination and substitution rules, typed goals, verified bounded breadth-first search, a CLI, and a deterministic synthetic generator/evaluation pipeline with family-level splits. The two linear-system rules are available through system parsing and the `system-step` CLI. Each invocation applies exactly one independently checked row operation to exactly two affine-linear equations over Q; this is not a complete or multi-step system solver. The dependency-free MLP with sigmoid activations, mean-squared error, backpropagation, deterministic initialization, and XOR tests is part of the current package, but it is not connected to proof search. The latest listed main-branch Actions run (2026-12-06, commit `ff8b843bd1c545ba4c4984efcce33a79d159d321`) completed successfully. The project still lacks natural-language parsing, system goals and multi-step system solving, symbolic denominators, general rational equations, inequalities, a trained candidate-ranking policy, and an official Olympiad benchmark. The project still lacks natural-language parsing, system-aware parsing/goals, symbolic denominators, general rational equations, inequalities, a trained candidate-ranking policy, and an official Olympiad benchmark. It is not a general Olympiad algebra solver.
 
 ## 1. Purpose
 
@@ -72,7 +72,7 @@ A normalized problem record should contain:
 - Normalization version
 - Parsing status and any unresolved ambiguity
 
-The original statement must be preserved separately from its normalized representation. The current parser implements only one equation or order relation over the supported polynomial fragment; it is not a natural-language parser or a parser for systems.
+The original statement must be preserved separately from its normalized representation. The relation parser handles one equation or order relation over the supported polynomial fragment. A separate `parse_system` interface accepts exactly two equations for the limited one-step linear-system operations; neither parser handles natural-language statements.
 
 ### 5.2 Algebra representation
 
@@ -219,9 +219,9 @@ Report denominators, timeout policy, hardware, software versions, random seeds, 
 - [x] Record rule identifiers, versions, equivalence semantics, and side-condition metadata.
 - [x] Add separate registered checkers that compare exact polynomial residuals, expand proposed factors, or independently verify the unique linear root.
 - [x] Preserve assumptions and enforce declared integer/natural domains plus nonzero/positive restrictions in the linear solver and its checker.
-- [ ] Expand the rule library to identities, substitution, general elimination, rational equations, and inequalities with explicit side conditions.
-- [x] Add one verified elementary elimination step for exactly two linear polynomial equations over Q (merged; typed rule API only, not yet exposed through parsing or CLI).
-- [x] Add one verified substitution step for exactly two linear polynomial equations over Q (implemented on the current feature branch; typed rule API only, not yet exposed through parsing or CLI).
+- [ ] Expand the rule library to multi-step systems, broader identities, general elimination, rational equations, and inequalities with explicit side conditions.
+- [x] Add one verified elementary elimination step for exactly two affine-linear polynomial equations over Q, exposed through `parse_system` and `system-step`.
+- [x] Add one verified substitution step for exactly two affine-linear polynomial equations over Q, exposed through `parse_system` and `system-step`.
 
 **Acceptance boundary:** the implemented rules have focused positive, negative, unsupported-input, and tampering tests. The checkers are independent of the transformation producers, but share the exact AST-to-polynomial conversion substrate. This is a narrow trusted kernel, not a general proof verifier.
  
@@ -253,7 +253,7 @@ The current search is incomplete beyond its rule library and resource budgets. T
 
 ### M5 — External evaluation and broader mathematical coverage
 
-- [ ] Expand rule families to substitution, elimination, systems, rational equations, and inequalities with explicit preconditions and side conditions.
+- [ ] Extend the one-step linear-system interface into verified multi-step system solving; broaden rational equations and inequalities only with explicit preconditions and side conditions.
 - [ ] Curate held-out Olympiad algebra problems with source and redistribution review.
 - [ ] Define external topic/difficulty splits and report solve coverage, proof validity, resource use, and failure categories.
 
@@ -301,10 +301,10 @@ Open decisions for implementation include the Python version and packaging layou
 
 ## 11. Current status
 
-The v0.1.0 prototype contains immutable rational, symbol, sum, product, and power nodes; typed equations and order relations; exact sparse multivariate polynomial conversion; and proof states carrying assumptions and per-symbol number-domain declarations. Natural numbers are defined as non-negative integers. A small parser and renderer handle one polynomial relation at a time.
+The v0.1.0 prototype contains immutable rational, symbol, sum, product, and power nodes; typed equations and order relations; exact sparse multivariate polynomial conversion; and proof states carrying assumptions and per-symbol number-domain declarations. Natural numbers are defined as non-negative integers. The relation parser and renderer handle one polynomial relation at a time; the separate system parser accepts exactly two equations for the supported one-step system interface.
 
-The three transformations merged in v0.1.0 are polynomial equation-to-zero normalization, exact rational-root factorization of supported univariate quadratics, and exact univariate linear-equation solving. The merged linear-system rule adds one invertible elimination step for a pair of linear polynomial equations. It replaces one equation by a rational linear combination that cancels a shared variable, retains the other equation, and has a separate checker that recomputes the exact row operation. It is available through the typed rule API, but not yet through system parsing, typed system goals, or the CLI. Each has a separate checker. The polynomial checker compares exact source and target residuals; the factorization checker expands the proposed product; and the linear checker independently establishes the degree-one variable, checks the proposed rational root by substitution, and enforces declared domains and nonzero/positive assumptions. The checkers are independent of transformation producers but share the AST-to-polynomial conversion substrate.
+The three transformations merged in v0.1.0 are polynomial equation-to-zero normalization, exact rational-root factorization of supported univariate quadratics, and exact univariate linear-equation solving. The linear-system interface provides one invertible elimination step and one substitution step for a pair of affine-linear polynomial equations over Q. Each replaces one equation by an exact rational row operation, retains the other equation, and has a separate checker that recomputes the proposed operation. Both are exposed through system parsing and the `system-step` CLI. There are no typed system goals or multi-step system search. Each has a separate checker. The polynomial checker compares exact source and target residuals; the factorization checker expands the proposed product; and the linear checker independently establishes the degree-one variable, checks the proposed rational root by substitution, and enforces declared domains and nonzero/positive assumptions. The checkers are independent of transformation producers but share the AST-to-polynomial conversion substrate.
 
 Verified candidate generation and deterministic bounded breadth-first search support typed equation-solution, polynomial-identity, and quadratic-factorization goals. The package also includes conservative optional polynomial state keys, depth/node/cooperative-time budgets, a CLI, six deterministic synthetic problem families, family-level data splits, and an evaluation engine that rechecks returned proofs and records reproducibility metadata. The CI suite contains 133 tests. This is software validation and a synthetic regression baseline, not evidence of Olympiad-level solve coverage.
 
-The prototype still lacks system-aware parsing and goals, general system solving, natural-language parsing, symbolic denominators, general rational equations, inequalities, a broad rule library, a trained model, and an official Olympiad benchmark. The inherited geometry implementation remains intact as provenance/reference material.
+The prototype still lacks typed system goals and multi-step system solving, natural-language parsing, symbolic denominators, general rational equations, inequalities, a broad rule library, a trained candidate-ranking policy, and an official Olympiad benchmark. The inherited geometry implementation remains intact as provenance/reference material.
