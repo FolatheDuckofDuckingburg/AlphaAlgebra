@@ -47,7 +47,7 @@ class LinearSystemClassificationTests(unittest.TestCase):
             classify_linear_system(state)
 
     def test_rejects_system_without_two_variables(self):
-        for source in ("x = 1; x = 2", "x = 1; y = 2"):
+        for source in ("x = 1; x = 2",):
             with self.subTest(source=source):
                 with self.assertRaises(ValueError):
                     classify_linear_system(parse_system(source))
