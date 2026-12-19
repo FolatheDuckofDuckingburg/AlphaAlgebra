@@ -156,7 +156,7 @@ AlphaAlgebra sits within NCCL's computational mathematics and reasoning work. It
 AlphaAlgebra is related to NCCL's learning-system projects, but it has a separate technical responsibility:
 
 - [Noggimigo](https://github.com/NCCL-Research/noggimigo) is the Socratic tutoring runtime and owns lesson state, pedagogical decisions, and learner feedback.
-- **Noggin** is the learner-facing adaptive learning experience.
+- [Noggin](https://github.com/NCCL-Research/Noggin) is the learner-facing adaptive learning experience.
 - [RADIANT](https://github.com/NCCL-Research/RADIANT) is the research project evaluating whether tutors diagnose student reasoning from intermediate work.
 - **AlphaAlgebra** is the specialist symbolic mathematics and proof-verification project. It may eventually provide independently verified algebra results and derivations to Noggimigo.
 
