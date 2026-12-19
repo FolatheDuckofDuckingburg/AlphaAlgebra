@@ -74,6 +74,32 @@ class AlphaAlgebraCliTests(unittest.TestCase):
         self.assertEqual(status, 2)
         self.assertIn("equations only", error)
 
+    def test_system_classify_reports_unique_exact_solution(self):
+        status, output, error = self.run_cli([
+            "system-classify", "x + y = 5; x - y = 1",
+        ])
+        self.assertEqual(status, 0)
+        self.assertIn("Classification: unique", output)
+        self.assertIn("x = 3", output)
+        self.assertIn("y = 2", output)
+        self.assertEqual(error, "")
+
+    def test_system_classify_reports_inconsistent_system(self):
+        status, output, error = self.run_cli([
+            "system-classify", "x + y = 2; 2*x + 2*y = 5",
+        ])
+        self.assertEqual(status, 0)
+        self.assertIn("Classification: inconsistent", output)
+        self.assertEqual(error, "")
+
+    def test_system_classify_reports_dependent_system(self):
+        status, output, error = self.run_cli([
+            "system-classify", "x + y = 2; 2*x + 2*y = 4",
+        ])
+        self.assertEqual(status, 0)
+        self.assertIn("Classification: infinitely_many", output)
+        self.assertEqual(error, "")
+
     def test_system_solve_returns_verified_multistep_derivation(self):
         status, output, error = self.run_cli([
             "system-solve", "x + y = 5; x - y = 1",
