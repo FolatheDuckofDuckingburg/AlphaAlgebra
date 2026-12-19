@@ -5,7 +5,7 @@ build-backend = "setuptools.build_meta"
 [project]
 name = "alphaalgebra"
 version = "0.1.0"
-description = "An experimental symbolic reasoning system for algebraic problems"
+description = "NCCL research prototype for verified symbolic algebra reasoning and search"
 readme = "README.md"
 requires-python = ">=3.10"
 license = { file = "LICENSE" }
