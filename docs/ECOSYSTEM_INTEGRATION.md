@@ -10,7 +10,7 @@ This document defines a conservative integration path between AlphaAlgebra and N
 |---|---|---|
 | [AlphaAlgebra](https://github.com/NCCL-Research/AlphaAlgebra) | Exact symbolic algebra, proof search, and independent verification | Produces machine-checkable mathematical results and derivations for its supported fragment. |
 | [Noggimigo](https://github.com/NCCL-Research/noggimigo) | Socratic tutoring runtime, lesson progression, answer checking, and learner feedback | Potential consumer of AlphaAlgebra as a specialist algebra-verification and derivation service. |
-| Noggin | Learner-facing adaptive learning experience | Could present Noggimigo sessions and their verified mathematical feedback. |
+| [Noggin](https://github.com/NCCL-Research/Noggin) | Learner-facing adaptive learning experience | Could present Noggimigo sessions and their verified mathematical feedback. |
 | [RADIANT](https://github.com/NCCL-Research/RADIANT) | Research evaluation of whether tutors diagnose mathematical reasoning from intermediate work | Could evaluate tutoring behaviour in tasks that use AlphaAlgebra, while keeping mathematical correctness and reasoning diagnosis as separate outcomes. |
 
 ## Proposed data flow
