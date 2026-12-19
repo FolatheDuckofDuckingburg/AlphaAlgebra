@@ -21,7 +21,7 @@ from alphaalgebra.problem import (
     parse_system,
 )
 from alphaalgebra.rules import default_rule_registry
-from alphaalgebra.search import bounded_symbolic_search
+from alphaalgebra.search import bounded_symbolic_search, classify_linear_system
 from alphaalgebra.rules.system_solution import LinearSystemSolutionGoal
 from alphaalgebra.verification import verify_step
 
@@ -103,6 +103,12 @@ def build_parser() -> argparse.ArgumentParser:
     system_solve_command.add_argument("system", help="two equations separated by ';'")
     _add_search_limits(system_solve_command)
 
+    system_classify_command = commands.add_parser(
+        "system-classify",
+        help="classify a two-variable affine-linear system over the rationals",
+    )
+    system_classify_command.add_argument("system", help="two equations separated by ';'")
+
     benchmark_command = commands.add_parser("benchmark", help="run the synthetic symbolic baseline")
     benchmark_command.add_argument("--count", type=int, default=60)
     benchmark_command.add_argument("--seed", type=int, default=0)
@@ -165,6 +171,14 @@ def main(argv: list[str] | None = None) -> int:
         if args.command == "system-solve":
             state = parse_system(args.system)
             return _run_search(state, LinearSystemSolutionGoal(), args)
+
+        if args.command == "system-classify":
+            result = classify_linear_system(parse_system(args.system))
+            print(f"Classification: {result.kind.value}")
+            if result.assignments is not None:
+                for variable, value in result.assignments.items():
+                    print(f"{variable} = {value}")
+            return 0
 
         if args.command == "benchmark":
             families = tuple(args.families) if args.families else DEFAULT_FAMILIES
