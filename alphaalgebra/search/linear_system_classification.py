@@ -10,6 +10,7 @@ from enum import Enum
 from fractions import Fraction
 
 from alphaalgebra.core.assumptions import Assumptions
+from alphaalgebra.core.ast import Add, Expr, Multiply, Power, Symbol
 from alphaalgebra.core.polynomial import Polynomial, polynomial_from_expr
 from alphaalgebra.core.proof_state import ProofState
 from alphaalgebra.core.relations import Equation
@@ -35,6 +36,18 @@ class LinearSystemClassification:
         if self.solution is None:
             return None
         return dict(zip(self.variables, self.solution))
+
+
+def _symbol_names(expression: Expr) -> set[str]:
+    """Collect syntactically present symbols, including canceled variables."""
+    if isinstance(expression, Symbol):
+        return {expression.name}
+    if isinstance(expression, (Add, Multiply)):
+        children = expression.terms if isinstance(expression, Add) else expression.factors
+        return set().union(*(_symbol_names(child) for child in children)) if children else set()
+    if isinstance(expression, Power):
+        return _symbol_names(expression.base) | _symbol_names(expression.exponent)
+    return set()
 
 
 def _residual_coefficients(relation: Equation) -> tuple[dict[str, Fraction], Fraction]:
@@ -71,7 +84,11 @@ def classify_linear_system(state: ProofState) -> LinearSystemClassification:
         raise ValueError("classification supports equations only")
 
     rows = [_residual_coefficients(item) for item in state.relations]
-    variables = tuple(sorted(set(rows[0][0]) | set(rows[1][0])))
+    variables = tuple(sorted(set().union(*(
+        _symbol_names(side)
+        for relation in state.relations
+        for side in (relation.left, relation.right)
+    ))))
     if len(variables) != 2:
         raise ValueError("classification requires exactly two distinct variables")
 
