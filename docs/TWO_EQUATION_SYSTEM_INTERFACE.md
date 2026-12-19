@@ -12,6 +12,7 @@ Use exactly two equations separated by a semicolon:
 alphaalgebra system-step "x + y = 5; x - y = 1" --rule eliminate
 alphaalgebra system-step "x + y = 5; x - y = 1" --rule substitute
 alphaalgebra system-solve "x + y = 5; x - y = 1"
+alphaalgebra system-classify "x + y = 5; x - y = 1"
 ```
 
 The separator is structural. A single equation, three equations, an empty
