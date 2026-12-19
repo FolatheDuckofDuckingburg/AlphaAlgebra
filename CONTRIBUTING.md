@@ -1,25 +1,30 @@
-# How to Contribute
+# Contributing to AlphaAlgebra
 
-## Contributor License Agreement
+AlphaAlgebra is an experimental research software project in the **Computational Mathematics & Reasoning** area of the **Neural Computation and Cognition Lab (NCCL)**.
 
-Contributions to this project must be accompanied by a Contributor License
-Agreement. You (or your employer) retain the copyright to your contribution,
-this simply gives us permission to use and redistribute your contributions as
-part of the project. Head over to <https://cla.developers.google.com/> to see
-your current agreements on file or to sign a new one.
+We welcome carefully scoped contributions to symbolic representations, transformation rules, independent proof checking, search, evaluation, documentation, and reproducibility.
 
-You generally only need to submit a CLA once, so if you've already submitted one
-(even if it was for a different project), you probably don't need to do it
-again.
+## Development principles
 
-## Code reviews
+- **Correctness first:** every new rule must have an independent checker and tests for valid and invalid applications.
+- **Explicit assumptions:** document domains, preconditions, and side conditions.
+- **Reproducibility:** include deterministic tests and record relevant seeds, configurations, and data provenance.
+- **Scope discipline:** do not present experimental components as established capabilities.
+- **Reviewable changes:** use focused pull requests with a clear motivation, implementation summary, and test evidence.
 
-All submissions, including submissions by project members, require review. We
-use GitHub pull requests for this purpose. Consult
-[GitHub Help](https://help.github.com/articles/about-pull-requests/) for more
-information on using pull requests.
+## Before contributing
 
-## Community Guidelines
+1. Open or comment on an issue to discuss substantial changes.
+2. Keep pull requests focused and include regression tests.
+3. Preserve upstream copyright and licensing notices in inherited AlphaGeometry files.
+4. Do not add datasets, benchmarks, or third-party code without checking their licenses and documenting provenance.
 
-This project follows [Google's Open Source Community
-Guidelines](https://opensource.google/conduct/).
+## Research and affiliation
+
+NCCL is a research community, not a claim of university accreditation or institutional sponsorship. Project affiliation does not imply endorsement by Google DeepMind or any other third party.
+
+Unless a separate written contributor agreement is introduced for a specific contribution, contributors retain their rights in their own contributions and grant the project the rights provided by the repository's applicable license. Do not sign or assume a Google-specific agreement merely because inherited upstream files reference Google projects.
+
+## Code of conduct
+
+Be respectful, constructive, and rigorous. Critique ideas and implementations rather than people. Maintainers may remove content or contributions that violate these expectations.
