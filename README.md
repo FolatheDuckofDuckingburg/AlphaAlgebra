@@ -1,5 +1,27 @@
 # AlphaAlgebra
 
+**NCCL · Computational Mathematics & Reasoning**
+
+*Verified symbolic reasoning for algebraic problems.*
+
+[![NCCL](https://img.shields.io/badge/NCCL-Research-243B53?style=flat-square)](https://github.com/NCCL-Research) [![Discipline](https://img.shields.io/badge/Research-Computational%20Mathematics-496B8A?style=flat-square)](#research-area) [![Status](https://img.shields.io/badge/Status-Experimental%20Prototype-C18A45?style=flat-square)](#project-status)
+
+AlphaAlgebra is an experimental research project in the **Computational Mathematics & Reasoning** area of the **Neural Computation and Cognition Lab (NCCL)**. It investigates how explicit symbolic representations, independently verified transformations, and (eventually) learned search guidance can work together in mathematical reasoning.
+
+> AlphaAlgebra is a computational mathematics and neuro-symbolic AI project. It is **not** a neuroscience study, and its experimental neural network is not evidence about biological learning or cognition.
+
+## Research area
+
+| Field | Classification |
+|---|---|
+| Lab | Neural Computation and Cognition Lab (NCCL) |
+| Research area | Computational Mathematics & Reasoning |
+| Technical focus | Symbolic reasoning, formal verification, search, experimental neural guidance |
+| Project type | Independent experimental research software |
+| Current release | `v0.1.0` |
+
+## Project status
+
 **An experimental symbolic reasoning system for algebraic problems.**
 
 AlphaAlgebra explores whether explicit mathematical representations, symbolic transformations, and independently checkable proof steps can support algebra problem solving. Its research target is Olympiad-style algebra, approached incrementally.
@@ -126,6 +148,12 @@ The inherited geometry implementation remains in the repository root for provena
 5. **Neural guidance experiment:** the dependency-free MLP core is implemented as an isolated experiment. Before connecting it to proof search, define a leakage-resistant candidate-ranking dataset and compare against symbolic-only search under matched budgets. The verifier remains the correctness authority.
 
 See the [technical specification](docs/ALPHAALGEBRA_SPEC.md), [architecture overhaul](docs/ARCHITECTURE_OVERHAUL.md), [two-equation system interface](docs/TWO_EQUATION_SYSTEM_INTERFACE.md), and [synthetic baseline protocol](docs/SYNTHETIC_BASELINE.md).
+
+## NCCL research context
+
+AlphaAlgebra sits within NCCL's computational mathematics and reasoning work. Its connection to the lab is methodological and interdisciplinary: it studies mathematical reasoning systems using symbolic computation, search, verification, and exploratory machine learning. It is intentionally distinct from NCCL's computational neuroscience projects and from its educational tutoring systems.
+
+NCCL project affiliation does not imply institutional accreditation, external sponsorship, or endorsement by any university or third party.
 
 ## Relationship to AlphaGeometry
 
