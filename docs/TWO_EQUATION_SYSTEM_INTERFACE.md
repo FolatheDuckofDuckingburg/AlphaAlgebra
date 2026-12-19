@@ -1,8 +1,8 @@
 # Two-equation system interface
 
-AlphaAlgebra supports two deliberately narrow operations on exactly two
-affine-linear polynomial equations over the rationals: a one-step verified row
-operation and a bounded search for a verified solution derivation.
+AlphaAlgebra supports verified row operations and bounded proof search for exactly two
+affine-linear polynomial equations over the rationals. It also exposes a separate,
+direct exact classifier for the unique / inconsistent / infinitely-many distinction.
 
 ## Input
 
