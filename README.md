@@ -149,9 +149,20 @@ The inherited geometry implementation remains in the repository root for provena
 
 See the [technical specification](docs/ALPHAALGEBRA_SPEC.md), [architecture overhaul](docs/ARCHITECTURE_OVERHAUL.md), [two-equation system interface](docs/TWO_EQUATION_SYSTEM_INTERFACE.md), and [synthetic baseline protocol](docs/SYNTHETIC_BASELINE.md).
 
-## NCCL research context
+## NCCL research context and ecosystem
 
-AlphaAlgebra sits within NCCL's computational mathematics and reasoning work. Its connection to the lab is methodological and interdisciplinary: it studies mathematical reasoning systems using symbolic computation, search, verification, and exploratory machine learning. It is intentionally distinct from NCCL's computational neuroscience projects and from its educational tutoring systems.
+AlphaAlgebra sits within NCCL's computational mathematics and reasoning work. Its connection to the lab is methodological and interdisciplinary: it studies mathematical reasoning systems using symbolic computation, search, verification, and exploratory machine learning.
+
+AlphaAlgebra is related to NCCL's learning-system projects, but it has a separate technical responsibility:
+
+- [Noggimigo](https://github.com/NCCL-Research/noggimigo) is the Socratic tutoring runtime and owns lesson state, pedagogical decisions, and learner feedback.
+- **Noggin** is the learner-facing adaptive learning experience.
+- [RADIANT](https://github.com/NCCL-Research/RADIANT) is the research project evaluating whether tutors diagnose student reasoning from intermediate work.
+- **AlphaAlgebra** is the specialist symbolic mathematics and proof-verification project. It may eventually provide independently verified algebra results and derivations to Noggimigo.
+
+These are ecosystem relationships and proposed integration pathways, not claims of existing runtime integration. AlphaAlgebra is not currently a Noggimigo dependency or the verifier used by Noggin. RADIANT's reasoning-diagnosis outcomes must remain distinct from mathematical solver correctness.
+
+See [Ecosystem Integration](docs/ECOSYSTEM_INTEGRATION.md) for the proposed data flow, integration contract, invariants, and implementation sequence.
 
 NCCL project affiliation does not imply institutional accreditation, external sponsorship, or endorsement by any university or third party.
 
