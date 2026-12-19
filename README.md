@@ -91,12 +91,14 @@ alphaalgebra/
     base.py
     polynomial.py
     systems.py
+    system_solution.py
     registry.py
   verification/
     rule_checkers.py
     verifier.py
   search/
     candidates.py
+    linear_system.py
     symbolic.py
     state_keys.py
   data/
